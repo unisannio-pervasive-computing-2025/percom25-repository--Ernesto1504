@@ -12,9 +12,8 @@
         android:id="@+id/password"
         android:hint="Password"
         android:inputType="textPassword"
-        android:layout_height="wrap_content"
-        android:layout_width="match_parent"
-        android:padding="16dp"/>
+        android:layout_height="48dp"
+        android:layout_width="match_parent"/>
     <Button
         android:id="@+id/login_button"
         android:text="Login"

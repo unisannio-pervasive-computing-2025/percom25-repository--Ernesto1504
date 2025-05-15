@@ -32,6 +32,7 @@ public class LoginActivity extends AppCompatActivity {
         registerBtn = findViewById(R.id.register_button);
 
         mAuth = FirebaseAuth.getInstance(); //inizializza l'oggetto mAuth per gestire l'autenticazione Firebase
+        mAuth.useEmulator("10.0.2.2", 9099);
 
         loginBtn.setOnClickListener(v -> loginUser()); //imposta un listener per il pulsante di login, che richiama il metodo loginUser quando viene cliccato
         guestBtn.setOnClickListener(v -> startActivity(new Intent(this, GuestHomeActivity.class))); //imposta un listener per il pulsante di ospite, che avvia l'activity GuestHomeActivity quando viene cliccato

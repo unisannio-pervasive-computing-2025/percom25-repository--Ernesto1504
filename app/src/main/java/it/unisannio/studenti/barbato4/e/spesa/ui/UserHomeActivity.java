@@ -4,10 +4,14 @@ import android.content.Intent; //libreria per gestire l'intent tra activity
 import android.os.Bundle; //libreria per gestire lo stato dell'applicazione
 import android.widget.*; //libreria per gestire gli elementi di interfaccia utente
 import androidx.appcompat.app.AppCompatActivity; //libreria per gestire l'activity
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.LinearLayoutManager; //libreria per gestire le liste linearemente
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.room.Room; //libreria per gestire il database Room
 
 import it.unisannio.studenti.barbato4.e.spesa.R;
+import it.unisannio.studenti.barbato4.e.spesa.data.*;
 import it.unisannio.studenti.barbato4.e.spesa.adapter.ItemAdapter;
 import it.unisannio.studenti.barbato4.e.spesa.model.Item;
 import com.google.firebase.auth.FirebaseAuth; //libreria per gestire l'autenticazione Firebase
@@ -16,6 +20,7 @@ import com.google.firebase.auth.FirebaseUser; //libreria per gestire l'utente lo
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 //classe per gestire l'activity principale dell'applicazione per gli utenti registrati con un account
@@ -26,7 +31,7 @@ public class UserHomeActivity extends AppCompatActivity {
     ArrayList<Item> itemList = new ArrayList<>(); //lista di oggetti Item
     ItemAdapter adapter; //adapter per la visualizzazione della lista
     EditText inputField; //input per inserire un nuovo elemento nella lista
-    Button addBtn, viewListBtn; //bottoni per gestire le azioni dell'utente
+    Button addBtn, viewListBtn, backButton; //bottoni per gestire le azioni dell'utente
     RecyclerView recyclerView; //view per la visualizzazione della lista
 
     //metodo che viene chiamato quando viene creata l'activity
@@ -36,7 +41,10 @@ public class UserHomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home); //imposta il layout dell'activity
 
         mAuth = FirebaseAuth.getInstance(); //inizializza l'oggetto mAuth per gestire l'autenticazione Firebase
-        dbRef = FirebaseDatabase.getInstance().getReference("liste_spesa"); //inizializza l'oggetto dbRef per gestire il database Firebase
+        mAuth.useEmulator("10.0.2.2", 9099);
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        database.useEmulator("10.0.2.2", 9100);
+        dbRef = database.getReference("liste_spesa");
 
         inputField = findViewById(R.id.item_input); //assegna alla variabile inputField l'elemento di interfaccia utente con id "item_input" nella activity principale
         addBtn = findViewById(R.id.add_button);
@@ -46,6 +54,8 @@ public class UserHomeActivity extends AppCompatActivity {
         adapter = new ItemAdapter(itemList); //inizializza l'oggetto adapter per gestire la visualizzazione della lista
         recyclerView.setLayoutManager(new LinearLayoutManager(this)); //imposta il layout manager per la visualizzazione della lista linearemente
         recyclerView.setAdapter(adapter);
+        backButton = findViewById(R.id.back_button); //assegna alla variabile backButton l'elemento di interfaccia utente con id "back_button" nella activity principale
+        backButton.setOnClickListener(v -> onBackPressed());
 
         //imposta un listener per il pulsante di aggiunta, che aggiunge un nuovo elemento alla lista e lo salva nel database Firebase
         addBtn.setOnClickListener(v -> {
@@ -74,6 +84,7 @@ public class UserHomeActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
     }
 
     //metodo per salvare la lista nel database Firebase
@@ -88,6 +99,6 @@ public class UserHomeActivity extends AppCompatActivity {
         for (int i = 0; i < itemList.size(); i++){
             map.put("item" + i, itemList.get(i).getTitle());
         }
-        dbRef.child(userPath).push().setValue(map); //salva i titoli degli elementi della lista nel database Firebase dell'utente
+        dbRef.child(userPath).setValue(map); //salva i titoli degli elementi della lista nel database Firebase dell'utente
     }
 }

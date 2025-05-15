@@ -5,6 +5,8 @@ import android.widget.*; //libreria per gestire gli elementi di interfaccia uten
 import androidx.appcompat.app.AppCompatActivity; //libreria per gestire l'activity
 import androidx.recyclerview.widget.LinearLayoutManager; //libreria per gestire le liste linearemente
 import androidx.recyclerview.widget.RecyclerView; //libreria per gestire le liste
+import androidx.room.Room; //libreria per gestire il database Room
+
 import com.google.firebase.auth.FirebaseAuth; //libreria per gestire l'autenticazione Firebase
 import com.google.firebase.database.*; //libreria per gestire il database Firebase
 import com.google.firebase.auth.FirebaseUser; //libreria per gestire l'utente loggato
@@ -12,6 +14,7 @@ import com.google.firebase.auth.FirebaseUser; //libreria per gestire l'utente lo
 import it.unisannio.studenti.barbato4.e.spesa.R;
 import it.unisannio.studenti.barbato4.e.spesa.adapter.ItemAdapter;
 import it.unisannio.studenti.barbato4.e.spesa.model.Item;
+import it.unisannio.studenti.barbato4.e.spesa.data.*;
 
 import java.util.ArrayList;
 
@@ -34,17 +37,12 @@ public class ListSpesaActivity extends AppCompatActivity {
         //assegna alla variabile recyclerView l'elemento di interfaccia utente con id "recycler_view" nella activity principale
         recyclerView = findViewById(R.id.recycler_view);
 
-        ArrayList<String> titles = getIntent().getStringArrayListExtra("item_titles"); //recupera la lista di titoli degli elementi della lista dall'intent
-        itemList = new ArrayList<>(); //crea una nuova lista di oggetti Item
-        if (titles != null) { //verifica che la lista non sia vuota
-            for (String title : titles) { //per ogni titolo della lista, crea un nuovo oggetto Item e lo aggiunge alla lista
-                itemList.add(new Item(title));
-            }
-        }
-
-        //inizializza gli oggetti dbRef e mAuth per gestire il database Firebase e l'autenticazione Firebase
-        dbRef = FirebaseDatabase.getInstance().getReference("liste_spesa");
         mAuth = FirebaseAuth.getInstance();//inizializza l'oggetto mAuth per gestire l'autenticazione Firebase
+        mAuth.useEmulator("10.0.2.2", 9099);
+        //inizializza gli oggetti dbRef e mAuth per gestire il database Firebase e l'autenticazione Firebase
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        database.useEmulator("10.0.2.2", 9100);
+        dbRef = database.getReference("liste_spesa");
 
         //inizializza l'oggetto adapter per gestire la visualizzazione della lista
         adapter = new ItemAdapter(itemList);
@@ -79,9 +77,11 @@ public class ListSpesaActivity extends AppCompatActivity {
             @Override
             public void onDataChange(DataSnapshot snapshot) { //se i dati sono stati caricati con successo, recupera i titoli degli elementi della lista e li aggiunge alla lista
                 itemList.clear(); //pulisce la lista
+
                 for (DataSnapshot itemSnapshot : snapshot.getChildren()) { //per ogni figlio del nodo dell'utente, recupera il titolo dell'elemento e lo aggiunge alla lista
                     String itemName = itemSnapshot.getValue(String.class); //recupera il titolo dell'elemento
                     itemList.add(new Item(itemName));
+
                 }
                 Toast.makeText(ListSpesaActivity.this, "Items: " + itemList.size(), Toast.LENGTH_SHORT).show();
                 adapter.notifyDataSetChanged(); //aggiorna la visualizzazione della lista

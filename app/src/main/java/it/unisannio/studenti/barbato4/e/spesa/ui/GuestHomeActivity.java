@@ -6,16 +6,19 @@ import android.widget.*; //libreria per gestire gli elementi di interfaccia uten
 import androidx.appcompat.app.AppCompatActivity; //libreria per gestire l'activity
 import androidx.recyclerview.widget.LinearLayoutManager; //libreria per gestire le liste linearemente
 import androidx.recyclerview.widget.RecyclerView; //libreria per gestire le liste
+import androidx.room.Room; //libreria per gestire il database Room
 
 import it.unisannio.studenti.barbato4.e.spesa.R;
 import it.unisannio.studenti.barbato4.e.spesa.adapter.ItemAdapter;
 import it.unisannio.studenti.barbato4.e.spesa.model.Item;
+import it.unisannio.studenti.barbato4.e.spesa.data.*;
 import com.google.firebase.database.*; //libreria per gestire il database Firebase
 import com.google.firebase.auth.*; //libreria per gestire l'autenticazione Firebase
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 //classe per gestire l'activity principale dell'applicazione per gli utenti registrati come ospite
 public class GuestHomeActivity extends AppCompatActivity {
@@ -25,7 +28,7 @@ public class GuestHomeActivity extends AppCompatActivity {
     ArrayList<Item> itemList = new ArrayList<>(); //lista di oggetti Item
     ItemAdapter adapter; //adapter per la visualizzazione della lista
     EditText inputField; //input per inserire un nuovo elemento nella lista
-    Button addBtn, viewListBtn; //bottoni per gestire le azioni dell'utente
+    Button addBtn, viewListBtn, backButton; //bottoni per gestire le azioni dell'utente
     RecyclerView recyclerView; //view per la visualizzazione della lista
 
     //metodo che viene chiamato quando viene creata l'activity
@@ -35,7 +38,10 @@ public class GuestHomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home); //imposta il layout dell'activity
 
         mAuth = FirebaseAuth.getInstance(); //inizializza l'oggetto mAuth per gestire l'autenticazione Firebase
-        dbRef = FirebaseDatabase.getInstance().getReference("liste_spesa"); //inizializza l'oggetto dbRef per gestire il database Firebase
+        mAuth.useEmulator("10.0.2.2", 9099);
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        database.useEmulator("10.0.2.2", 9100);
+        dbRef = database.getReference("liste_spesa");
 
         inputField = findViewById(R.id.item_input); //assegna alla variabile inputField l'elemento di interfaccia utente con id "item_input" nella activity principale
         addBtn = findViewById(R.id.add_button);
@@ -45,6 +51,8 @@ public class GuestHomeActivity extends AppCompatActivity {
         adapter = new ItemAdapter(itemList); //inizializza l'oggetto adapter per gestire la visualizzazione della lista
         recyclerView.setLayoutManager(new LinearLayoutManager(this)); //imposta il layout manager per la visualizzazione della lista linearemente
         recyclerView.setAdapter(adapter);
+        backButton = findViewById(R.id.back_button); //assegna alla variabile backButton l'elemento di interfaccia utente con id "back_button" nella activity principale
+        backButton.setOnClickListener(v -> onBackPressed());
 
         signInAnonymously(); //richiama il metodo signInAnonymously per gestire l'accesso ospite
 
@@ -56,6 +64,7 @@ public class GuestHomeActivity extends AppCompatActivity {
                 adapter.notifyItemInserted(itemList.size() - 1); //aggiorna la visualizzazione della lista
                 inputField.setText(""); //pulisce l'input
                 saveListToFirebase(); //salva la lista nel database Firebase
+                Toast.makeText(this, "Salvato su: " + dbRef.toString(), Toast.LENGTH_LONG).show();
             }
         });
 
@@ -74,22 +83,42 @@ public class GuestHomeActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
     }
 
-    //metodo per gestire l'accesso ospite
     private void signInAnonymously() {
-        //richiama il metodo signInAnonymously di mAuth per gestire l'accesso ospite
         mAuth.signInAnonymously().addOnSuccessListener(authResult -> {
             FirebaseUser user = mAuth.getCurrentUser();
-            if (user != null) { //verifica che l'utente non sia nullo
-                getSharedPreferences("guest_prefs", MODE_PRIVATE) //recupera le preferenze di guest
-                        .edit() //edita le preferenze di guest
-                        .putString("guest_uid", user.getUid()) //salva l'uid dell'utente nel file di preferenze
-                        .apply(); //applica le modifiche
+            if (user != null) {
+                getSharedPreferences("guest_prefs", MODE_PRIVATE)
+                        .edit()
+                        .putString("guest_uid", user.getUid())
+                        .apply();
+
+                //ORA puoi leggere i dati dall'emulatore Firebase
+                String userPath = "ospiti/" + user.getUid();
+                dbRef.child(userPath).addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot snapshot) {
+                        itemList.clear();
+                        for (DataSnapshot child : snapshot.getChildren()) {
+                            String title = child.getValue(String.class);
+                            if (title != null) {
+                                itemList.add(new Item(title));
+                            }
+                        }
+                        adapter.notifyDataSetChanged();
+                    }
+
+                    @Override
+                    public void onCancelled(DatabaseError error) {
+                        Toast.makeText(GuestHomeActivity.this, "Errore caricamento dati", Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
             Toast.makeText(this, "Accesso ospite riuscito", Toast.LENGTH_SHORT).show();
-        }).addOnFailureListener(this, e -> { //se l'accesso ospite non ha successo, mostra un messaggio di errore
-            Toast.makeText(this, "Errore accesso ospite: " + e.getMessage(),Toast.LENGTH_SHORT).show();
+        }).addOnFailureListener(this, e -> {
+            Toast.makeText(this, "Errore accesso ospite: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         });
     }
 

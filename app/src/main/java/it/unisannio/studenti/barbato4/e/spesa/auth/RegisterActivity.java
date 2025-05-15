@@ -23,6 +23,7 @@ public class RegisterActivity extends AppCompatActivity {
         passwordInput = findViewById(R.id.password);
         registerBtn = findViewById(R.id.register_button);
         mAuth = FirebaseAuth.getInstance(); //inizializza l'oggetto mAuth per gestire l'autenticazione Firebase
+        mAuth.useEmulator("10.0.2.2", 9099);
 
         //imposta un listener per il pulsante di registrazione, che richiama il metodo createUserWithEmailAndPassword quando viene cliccato
         registerBtn.setOnClickListener(v -> { //crea un nuovo utente con l'email e la password inserite dall'utente
