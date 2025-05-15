@@ -13,10 +13,10 @@ import it.unisannio.studenti.barbato4.e.spesa.model.ListModel;
 public interface ListDao {
     @Insert
     void insert(ListModel list);
-
+/*
     @Query("SELECT * FROM ListModel")
     List<ListModel> getAllLists();
-
+*/
     @Delete
     void delete(ListModel list);
 }
