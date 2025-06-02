@@ -10,31 +10,14 @@ import it.unisannio.easylist.listservice.ui.GuestListActivity;
 
 public class GuestHomeActivity extends AppCompatActivity {
 
-    private FirebaseAuth mAuth;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mAuth = FirebaseAuth.getInstance();
-        mAuth.useEmulator("10.0.2.2", 9099);
-        signInAnonymously();
+        Intent intent = new Intent(this, GuestListActivity.class);
+        intent.putExtra("is_guest", true);
+        startActivity(intent);
+        finish();
     }
 
-    private void signInAnonymously() {
-        mAuth.signInAnonymously().addOnSuccessListener(authResult -> {
-            FirebaseUser user = mAuth.getCurrentUser();
-            if (user != null) {
-                Toast.makeText(this, "Accesso ospite riuscito", Toast.LENGTH_SHORT).show();
-
-                Intent intent = new Intent(this, GuestListActivity.class);
-                intent.putExtra("user_uid", user.getUid());
-                intent.putExtra("is_guest", true);
-                startActivity(intent);
-                finish();
-            }
-        }).addOnFailureListener(e -> {
-            Toast.makeText(this, "Errore accesso ospite: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        });
-    }
 }
