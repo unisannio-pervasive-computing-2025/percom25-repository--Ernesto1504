@@ -1,0 +1,127 @@
+package it.unisannio.easylist.listservice.ui;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.*;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.*;
+
+import it.unisannio.easylist.R;
+import it.unisannio.easylist.listservice.adapter.ItemAdapter;
+import it.unisannio.easylist.listservice.model.*;
+import it.unisannio.easylist.listservice.viewmodel.ListViewModel;
+import it.unisannio.easylist.listservice.viewmodel.ListViewModelFactory;
+
+public class GuestListActivity extends AppCompatActivity {
+
+    private ListViewModel listViewModel;
+    private ItemAdapter guestAdapter;
+
+    private int selectedListId = -1;
+    private Spinner spinnerLists;
+    private EditText editTextItem;
+    private EditText editTextListName;
+
+    private List<ListEntity> localListsGuest = new ArrayList<>();
+    private ArrayAdapter<ListEntity> spinnerAdapterGuest;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        ListViewModelFactory factory = new ListViewModelFactory(getApplication());
+        listViewModel = new ViewModelProvider(this, factory).get(ListViewModel.class);
+
+        spinnerLists = findViewById(R.id.spinnerLists);
+        editTextItem = findViewById(R.id.editTextItem);
+        editTextListName = findViewById(R.id.editTextListName);
+        Button buttonAdd = findViewById(R.id.buttonAdd);
+        Button buttonCreateList = findViewById(R.id.buttonCreateList);
+        RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        guestAdapter = new ItemAdapter(new ArrayList<>(), new ItemAdapter.OnItemInteractionListener() {
+            @Override
+            public void onEdit(Item item) {
+                showEditDialogGuest(item);
+            }
+
+            @Override
+            public void onDelete(Item item) {
+                listViewModel.delete(item);
+            }
+        });
+        recyclerView.setAdapter(guestAdapter);
+
+        listViewModel.getAllLists().observe(this, lists -> {
+            localListsGuest.clear();
+            localListsGuest.addAll(lists);
+            if (spinnerAdapterGuest == null) {
+                spinnerAdapterGuest = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, localListsGuest);
+                spinnerAdapterGuest.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinnerLists.setAdapter(spinnerAdapterGuest);
+            } else {
+                spinnerAdapterGuest.notifyDataSetChanged();
+            }
+            if (!localListsGuest.isEmpty() && selectedListId == -1) {
+                spinnerLists.setSelection(0);
+            }
+        });
+
+        listViewModel.getItems().observe(this, items -> guestAdapter.setItems(items));
+
+        spinnerLists.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                ListEntity selected = (ListEntity) parent.getItemAtPosition(position);
+                selectedListId = selected.id;
+                listViewModel.loadItemsForList(selectedListId);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        buttonCreateList.setOnClickListener(v -> {
+            String listName = editTextListName.getText().toString().trim();
+            if (!listName.isEmpty()) {
+                listViewModel.insertList(new ListEntity(listName));
+                editTextListName.setText("");
+            }
+        });
+
+        buttonAdd.setOnClickListener(v -> {
+            String itemName = editTextItem.getText().toString().trim();
+            if (!itemName.isEmpty()) {
+                if (selectedListId != -1) {
+                    listViewModel.insert(new Item(itemName, selectedListId));
+                } else {
+                    Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
+                }
+                editTextItem.setText("");
+            }
+        });
+    }
+
+    private void showEditDialogGuest(Item item) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Modifica elemento");
+        final EditText input = new EditText(this);
+        input.setText(item.name);
+        builder.setView(input);
+        builder.setPositiveButton("OK", (dialog, which) -> {
+            String newName = input.getText().toString().trim();
+            if (!newName.isEmpty()) {
+                listViewModel.update(item, newName);
+            }
+        });
+        builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+}

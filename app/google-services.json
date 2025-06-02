@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "732620766736",
+    "project_id": "easylist-id",
+    "storage_bucket": "easylist-id.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:732620766736:android:a4022aaf0b416f7516d495",
+        "android_client_info": {
+          "package_name": "it.unisannio.easylist"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDK7T5l8aryA5A3RnqGHUf32yKaXYsiBWw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
