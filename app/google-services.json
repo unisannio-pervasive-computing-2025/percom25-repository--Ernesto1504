@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "642081090133",
-    "project_id": "spesa-13a86",
-    "storage_bucket": "spesa-13a86.firebasestorage.app"
+    "project_number": "732620766736",
+    "project_id": "easylist-id",
+    "storage_bucket": "easylist-id.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:642081090133:android:c7427c1755fa15997682dc",
+        "mobilesdk_app_id": "1:732620766736:android:a4022aaf0b416f7516d495",
         "android_client_info": {
-          "package_name": "it.unisannio.studenti.barbato4.e.spesa"
+          "package_name": "it.unisannio.easylist"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyC90racSrgjfKJHclAfMSbvxQ5ZPQl4rvY"
+          "current_key": "AIzaSyDK7T5l8aryA5A3RnqGHUf32yKaXYsiBWw"
         }
       ],
       "services": {

@@ -1,0 +1,63 @@
+package it.unisannio.easylist.listservice.viewmodel;
+
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+
+import java.util.List;
+
+import it.unisannio.easylist.listservice.model.Item;
+import it.unisannio.easylist.listservice.repository.ItemRepository;
+import it.unisannio.easylist.listservice.model.ListEntity;
+import it.unisannio.easylist.listservice.usecases.ListUseCases;
+
+public class ListViewModel extends AndroidViewModel {
+    private final ListUseCases useCases;
+    private final MediatorLiveData<List<Item>> items = new MediatorLiveData<>();
+    private LiveData<List<Item>> currentSource;
+    public ListViewModel(@NonNull Application application) {
+        super(application);
+        ItemRepository repository = new ItemRepository(application);
+        useCases = new ListUseCases(repository);
+    }
+
+    public LiveData<List<Item>> getItemsForList(int listId) {
+        return useCases.getItemsForList(listId);
+    }
+
+    public LiveData<List<Item>> getItems() {
+        return items;
+    }
+
+    public void loadItemsForList(int listId) {
+        if (currentSource != null) {
+            items.removeSource(currentSource);
+        }
+        currentSource = useCases.getItemsForList(listId);
+        items.addSource(currentSource, items::setValue);
+    }
+
+    public LiveData<List<ListEntity>> getAllLists() {
+        return useCases.getAllLists();
+    }
+
+    public void insert(Item item) {
+        useCases.addItem(item);
+    }
+
+    public void insertList(ListEntity list) {
+        useCases.addList(list);
+    }
+
+    public void delete(Item item) {
+        useCases.deleteItem(item);
+    }
+
+    public void update(Item item, String newName) {
+        useCases.updateItem(item, newName);
+    }
+}
+

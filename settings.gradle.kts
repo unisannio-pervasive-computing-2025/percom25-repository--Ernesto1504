@@ -10,10 +10,18 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
-    plugins {
-        id("com.google.gms.google-services") version "4.4.2"
+}
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.google.gms:google-services:4.3.15") // plugin google services qui
     }
 }
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -22,6 +30,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Spesa"
+rootProject.name = "EasyList"
 include(":app")
- 
