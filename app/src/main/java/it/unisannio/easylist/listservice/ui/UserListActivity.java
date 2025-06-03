@@ -48,6 +48,7 @@ public class UserListActivity extends AppCompatActivity {
 
         //Inizializzazione del ViewModel
         firestore = FirebaseFirestore.getInstance();
+        firestore.useEmulator("10.0.2.2", 8182);
 
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
@@ -55,6 +56,8 @@ public class UserListActivity extends AppCompatActivity {
         editTextListName = findViewById(R.id.editTextListName);
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
+        Button buttonRenameList = findViewById(R.id.buttonRenameList);
+        Button buttonDeleteList = findViewById(R.id.buttonDeleteList);
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -102,6 +105,34 @@ public class UserListActivity extends AppCompatActivity {
                 editTextItem.setText("");
             }
         });
+
+        buttonRenameList.setOnClickListener(v -> {
+            if (selectedListUid != null) {
+                FirestoreList selectedList = getListById(selectedListUid);
+                if (selectedList != null) {
+                    showEditListDialog(selectedList);
+                }
+            } else {
+                Toast.makeText(this, "Nessuna lista selezionata", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        buttonDeleteList.setOnClickListener(v -> {
+            if (selectedListUid != null) {
+                FirestoreList selectedList = getListById(selectedListUid);
+                if (selectedList != null) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Conferma eliminazione")
+                            .setMessage("Vuoi eliminare la lista '" + selectedList.name + "'?")
+                            .setPositiveButton("Sì", (dialog, which) -> deleteListFromFirestore(selectedListUid))
+                            .setNegativeButton("No", null)
+                            .show();
+                }
+            } else {
+                Toast.makeText(this, "Nessuna lista selezionata", Toast.LENGTH_SHORT).show();
+            }
+        });
+
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto
@@ -119,6 +150,41 @@ public class UserListActivity extends AppCompatActivity {
         });
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
+    }
+
+
+    private void showEditListDialog(FirestoreList list) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Modifica nome lista");
+        final EditText input = new EditText(this);
+        input.setText(list.name);
+        builder.setView(input);
+        builder.setPositiveButton("OK", (dialog, which) -> {
+            String newName = input.getText().toString().trim();
+            if (!newName.isEmpty()) {
+                updateListNameInFirestore(list.firestoreId, newName);
+            }
+        });
+        builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+
+    private void updateListNameInFirestore(String listId, String newName) {
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(listId)
+                .update("name", newName)
+                .addOnSuccessListener(unused -> loadListsFromFirestore());
+    }
+
+    private void deleteListFromFirestore(String listId) {
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(listId)
+                .delete()
+                .addOnSuccessListener(unused -> {
+                    selectedListUid = null;
+                    userAdapter.setItems(new ArrayList<>());
+                    loadListsFromFirestore();
+                });
     }
 
     //Metodo per ottenere le liste da Firestore
@@ -169,7 +235,10 @@ public class UserListActivity extends AppCompatActivity {
         firestore.collection("users").document(userUid)
                 .collection("lists")
                 .add(data)
-                .addOnSuccessListener(docRef -> loadListsFromFirestore());
+                .addOnSuccessListener(docRef -> loadListsFromFirestore())
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Errore nella creazione lista: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     //Metodo per aggiungere un oggetto in Firestore
@@ -206,4 +275,14 @@ public class UserListActivity extends AppCompatActivity {
                 .delete()
                 .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid));
     }
+
+    private FirestoreList getListById(String id) {
+        for (FirestoreList list : localListsUser) {
+            if (list.firestoreId.equals(id)) {
+                return list;
+            }
+        }
+        return null;
+    }
+
 }
