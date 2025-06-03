@@ -8,9 +8,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.google.firebase.firestore.*;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
 
 import java.util.*;
+import java.io.File;
 
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
@@ -36,7 +40,7 @@ public class UserListActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_user);
 
         //Controllo se l'utente è autenticato
         userUid = getIntent().getStringExtra("user_uid");
@@ -90,6 +94,9 @@ public class UserListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) { }
         });
 
+        Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
+        buttonShowFlyer.setOnClickListener(v -> mostraVolantinoPNG("volantino.png"));
+
         buttonCreateList.setOnClickListener(v -> {
             String listName = editTextListName.getText().toString().trim();
             if (!listName.isEmpty()) {
@@ -133,6 +140,24 @@ public class UserListActivity extends AppCompatActivity {
             }
         });
 
+    }
+
+    private void mostraVolantinoPNG(String fileName) {
+        FirebaseStorage storage = FirebaseStorage.getInstance();
+        storage.useEmulator("10.0.2.2", 9199); // Porta dello storage emulator
+
+        StorageReference imageRef = storage.getReference("flyers/" + fileName);
+
+        ImageView flyerView = findViewById(R.id.imageViewFlyer);
+        flyerView.setVisibility(View.VISIBLE);
+
+        imageRef.getDownloadUrl().addOnSuccessListener(uri -> {
+            Glide.with(this)
+                    .load(uri)
+                    .into(flyerView);
+        }).addOnFailureListener(e -> {
+            Toast.makeText(this, "Errore caricamento volantino: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        });
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto
