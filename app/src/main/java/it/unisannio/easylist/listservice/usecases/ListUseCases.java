@@ -5,6 +5,7 @@ import java.util.List;
 import it.unisannio.easylist.listservice.model.Item;
 import it.unisannio.easylist.listservice.model.ListEntity;
 import it.unisannio.easylist.listservice.repository.ItemRepository;
+import it.unisannio.easylist.listservice.repository.ListRepository;
 
 import androidx.lifecycle.LiveData;
 
@@ -12,19 +13,17 @@ import androidx.lifecycle.LiveData;
 public class ListUseCases {
     private final ItemRepository repository; //Classe per gestire gli oggetti Item
 
+    private final ListRepository listRepository; //Classe per gestire gli oggetti List
+
     //Costruttore
-    public ListUseCases(ItemRepository repository) {
+    public ListUseCases(ItemRepository repository, ListRepository listRepository) {
         this.repository = repository;
+        this.listRepository = listRepository;
     }
 
     //Metodi per le operazioni di lista
     public void addItem(Item item) {
         repository.insert(item);
-    }
-
-    //Metodi per l'aggiunta di una lista
-    public void addList(ListEntity list) {
-        repository.insertList(list);
     }
 
     //Metodi per la cancellazione di una lista
@@ -40,6 +39,19 @@ public class ListUseCases {
     //Metodi per prendere gli oggetti di una lista
     public LiveData<List<Item>> getItemsForList(int listId) {
         return repository.getItemsForList(listId);
+    }
+
+    //Metodi per l'aggiunta di una lista
+    public void addList(ListEntity list) {
+        listRepository.insertList(list);
+    }
+
+    public void deleteList(ListEntity list) {
+        listRepository.deleteList(list);
+    }
+
+    public void updateListName(int listId, String newName) {
+        listRepository.updateListName(listId, newName);
     }
 
     //Metodi per prendere tutte le liste

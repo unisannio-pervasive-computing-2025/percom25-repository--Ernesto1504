@@ -19,4 +19,10 @@ public interface ListDao {
     //Metodi per ottenere gli oggetti List
     @Query("SELECT * FROM lists")
     LiveData<List<ListEntity>> getAllLists();
+
+    @Query("DELETE FROM lists WHERE id = :listId")
+    void deleteList(int listId);
+
+    @Query("UPDATE lists SET name = :newName WHERE id = :listId")
+    void updateList(int listId, String newName);
 }

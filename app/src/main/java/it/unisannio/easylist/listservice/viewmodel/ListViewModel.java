@@ -12,6 +12,7 @@ import java.util.List;
 import it.unisannio.easylist.listservice.model.Item;
 import it.unisannio.easylist.listservice.repository.ItemRepository;
 import it.unisannio.easylist.listservice.model.ListEntity;
+import it.unisannio.easylist.listservice.repository.ListRepository;
 import it.unisannio.easylist.listservice.usecases.ListUseCases;
 
 //Classe per gestire gli oggetti Item
@@ -24,7 +25,8 @@ public class ListViewModel extends AndroidViewModel {
     public ListViewModel(@NonNull Application application) {
         super(application);
         ItemRepository repository = new ItemRepository(application);
-        useCases = new ListUseCases(repository);
+        ListRepository listRepository = new ListRepository(application);
+        useCases = new ListUseCases(repository, listRepository);
     }
 
     //Metodi per le operazioni di lista
@@ -63,5 +65,14 @@ public class ListViewModel extends AndroidViewModel {
     public void update(Item item, String newName) {
         useCases.updateItem(item, newName);
     }
+
+    public void deleteList(ListEntity list) {
+        useCases.deleteList(list);
+    }
+
+    public void updateListName(int listId, String newName) {
+        useCases.updateListName(listId, newName);
+    }
+
 }
 

@@ -45,6 +45,8 @@ public class GuestListActivity extends AppCompatActivity {
         editTextListName = findViewById(R.id.editTextListName);
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
+        Button buttonRenameList = findViewById(R.id.buttonRenameList);
+        Button buttonDeleteList = findViewById(R.id.buttonDeleteList);
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -73,8 +75,13 @@ public class GuestListActivity extends AppCompatActivity {
             } else {
                 spinnerAdapterGuest.notifyDataSetChanged();
             }
-            if (!localListsGuest.isEmpty() && selectedListId == -1) {
-                spinnerLists.setSelection(0);
+            if (!localListsGuest.isEmpty()) {
+                if (selectedListId == -1 || !containsListId(selectedListId)) {
+                    spinnerLists.setSelection(0);
+                }
+            } else {
+                selectedListId = -1;
+                guestAdapter.setItems(new ArrayList<>());
             }
         });
 
@@ -114,6 +121,27 @@ public class GuestListActivity extends AppCompatActivity {
                 editTextItem.setText("");
             }
         });
+
+        buttonRenameList.setOnClickListener(v -> {
+            if (selectedListId != -1) {
+                ListEntity selectedList = getListById(selectedListId);
+                if (selectedList != null) showEditListDialog(selectedList);
+            } else {
+                Toast.makeText(this, "Nessuna lista selezionata", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        buttonDeleteList.setOnClickListener(v -> {
+            if (selectedListId != -1) {
+                ListEntity selectedList = getListById(selectedListId);
+                if (selectedList != null) {
+                    listViewModel.deleteList(selectedList);
+                    selectedListId = -1;
+                }
+            } else {
+                Toast.makeText(this, "Nessuna lista selezionata", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto
@@ -131,5 +159,35 @@ public class GuestListActivity extends AppCompatActivity {
         });
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
+    }
+
+    private void showEditListDialog(ListEntity list) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Modifica nome lista");
+        final EditText input = new EditText(this);
+        input.setText(list.name);
+        builder.setView(input);
+        builder.setPositiveButton("OK", (dialog, which) -> {
+            String newName = input.getText().toString().trim();
+            if (!newName.isEmpty()) {
+                listViewModel.updateListName(list.id, newName);
+            }
+        });
+        builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+
+    private boolean containsListId(int id) {
+        for (ListEntity list : localListsGuest) {
+            if (list.id == id) return true;
+        }
+        return false;
+    }
+
+    private ListEntity getListById(int id) {
+        for (ListEntity list : localListsGuest) {
+            if (list.id == id) return list;
+        }
+        return null;
     }
 }

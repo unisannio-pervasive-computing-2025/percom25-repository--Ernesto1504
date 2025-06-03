@@ -19,6 +19,18 @@
         android:layout_height="wrap_content"
         android:text="Crea Lista" />
 
+    <Button
+        android:id="@+id/buttonRenameList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Rinomina Lista" />
+
+    <Button
+        android:id="@+id/buttonDeleteList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Elimina Lista" />
+
     <Spinner
         android:id="@+id/spinnerLists"
         android:layout_width="match_parent"
