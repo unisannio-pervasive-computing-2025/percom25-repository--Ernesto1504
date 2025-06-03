@@ -11,15 +11,18 @@ import java.util.concurrent.Executors;
 import it.unisannio.easylist.listservice.model.Item;
 import it.unisannio.easylist.listservice.model.ListEntity;
 
+//Classe per gestire il database Room
 @Database(entities = {Item.class, ListEntity.class}, version = 3, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
-    private static AppDatabase instance;
+    private static AppDatabase instance; //Oggetto per gestire il database
 
-    public abstract ItemDao itemDao();
-    public abstract ListDao listDao();
+    public abstract ItemDao itemDao(); //Interfaccia per gestire gli oggetti Item
+    public abstract ListDao listDao(); //Interfaccia per gestire gli oggetti List
 
+    //Classe per gestire il database Room
     public static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(4);
 
+    //Metodo per ottenere l'istanza del database
     public static synchronized AppDatabase getInstance(Context context) {
         if (instance == null) {
             instance = Room.databaseBuilder(context.getApplicationContext(),

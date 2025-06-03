@@ -10,13 +10,26 @@
         android:id="@+id/editTextListName"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:hint="Nome della lista" />
+        android:hint="Nome della lista"
+        android:inputType="text" />
 
     <Button
         android:id="@+id/buttonCreateList"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Crea Lista" />
+
+    <Button
+        android:id="@+id/buttonRenameList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Rinomina Lista" />
+
+    <Button
+        android:id="@+id/buttonDeleteList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Elimina Lista" />
 
     <Spinner
         android:id="@+id/spinnerLists"
