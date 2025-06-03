@@ -19,25 +19,27 @@ import it.unisannio.easylist.listservice.viewmodel.ListViewModelFactory;
 
 public class GuestListActivity extends AppCompatActivity {
 
-    private ListViewModel listViewModel;
-    private ItemAdapter guestAdapter;
+    private ListViewModel listViewModel; //ViewModel per gestire gli oggetti Item
+    private ItemAdapter guestAdapter; //Adapter per gli oggetti Item
 
-    private int selectedListId = -1;
-    private Spinner spinnerLists;
-    private EditText editTextItem;
-    private EditText editTextListName;
+    private int selectedListId = -1; //Id della lista selezionata
+    private Spinner spinnerLists; //Spinner per selezionare le liste
+    private EditText editTextItem; //EditText per inserire gli oggetti Item
+    private EditText editTextListName; //EditText per inserire i nomi delle liste
 
-    private List<ListEntity> localListsGuest = new ArrayList<>();
-    private ArrayAdapter<ListEntity> spinnerAdapterGuest;
+    private List<ListEntity> localListsGuest = new ArrayList<>(); //Lista delle liste
+    private ArrayAdapter<ListEntity> spinnerAdapterGuest; //Adapter per il spinner delle liste
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        //Inizializzazione del ViewModel
         ListViewModelFactory factory = new ListViewModelFactory(getApplication());
         listViewModel = new ViewModelProvider(this, factory).get(ListViewModel.class);
 
+        //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
@@ -46,6 +48,7 @@ public class GuestListActivity extends AppCompatActivity {
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
+        //Inizializzazione dell'adapter
         guestAdapter = new ItemAdapter(new ArrayList<>(), new ItemAdapter.OnItemInteractionListener() {
             @Override
             public void onEdit(Item item) {
@@ -59,6 +62,7 @@ public class GuestListActivity extends AppCompatActivity {
         });
         recyclerView.setAdapter(guestAdapter);
 
+        //Inizializzazione del spinner delle liste
         listViewModel.getAllLists().observe(this, lists -> {
             localListsGuest.clear();
             localListsGuest.addAll(lists);
@@ -76,6 +80,7 @@ public class GuestListActivity extends AppCompatActivity {
 
         listViewModel.getItems().observe(this, items -> guestAdapter.setItems(items));
 
+        //Inizializzazione del spinner delle liste
         spinnerLists.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -88,6 +93,7 @@ public class GuestListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
+        //Inizializzazione del pulsante per aggiungere una lista
         buttonCreateList.setOnClickListener(v -> {
             String listName = editTextListName.getText().toString().trim();
             if (!listName.isEmpty()) {
@@ -96,6 +102,7 @@ public class GuestListActivity extends AppCompatActivity {
             }
         });
 
+        //Inizializzazione del pulsante per aggiungere un oggetto
         buttonAdd.setOnClickListener(v -> {
             String itemName = editTextItem.getText().toString().trim();
             if (!itemName.isEmpty()) {
@@ -109,6 +116,7 @@ public class GuestListActivity extends AppCompatActivity {
         });
     }
 
+    //Metodo per mostrare il dialog di modifica dell'oggetto
     private void showEditDialogGuest(Item item) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica elemento");

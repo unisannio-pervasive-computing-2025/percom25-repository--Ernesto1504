@@ -14,16 +14,20 @@ import it.unisannio.easylist.listservice.repository.ItemRepository;
 import it.unisannio.easylist.listservice.model.ListEntity;
 import it.unisannio.easylist.listservice.usecases.ListUseCases;
 
+//Classe per gestire gli oggetti Item
 public class ListViewModel extends AndroidViewModel {
-    private final ListUseCases useCases;
-    private final MediatorLiveData<List<Item>> items = new MediatorLiveData<>();
-    private LiveData<List<Item>> currentSource;
+    private final ListUseCases useCases; //Classe per gestire le operazioni di lista
+    private final MediatorLiveData<List<Item>> items = new MediatorLiveData<>(); //LiveData per gli oggetti Item
+    private LiveData<List<Item>> currentSource; //LiveData corrente per gli oggetti Item
+
+    //Costruttore
     public ListViewModel(@NonNull Application application) {
         super(application);
         ItemRepository repository = new ItemRepository(application);
         useCases = new ListUseCases(repository);
     }
 
+    //Metodi per le operazioni di lista
     public LiveData<List<Item>> getItemsForList(int listId) {
         return useCases.getItemsForList(listId);
     }

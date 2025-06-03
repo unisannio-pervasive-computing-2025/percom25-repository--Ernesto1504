@@ -15,26 +15,30 @@ import it.unisannio.easylist.R;
 import java.util.ArrayList;
 import java.util.List;
 
+//Classe per gestire gli oggetti Item di firebase
 public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdapter.ItemViewHolder> {
 
     private List<FirestoreItem> itemList = new ArrayList<>();
-    private final OnItemInteractionListener listener;
+    private final OnItemInteractionListener listener; //Interfaccia per gestire le azioni dell'utente
 
     public interface OnItemInteractionListener {
         void onEdit(FirestoreItem item);
         void onDelete(FirestoreItem item);
     }
 
+    // Costruttore con parametri
     public FirestoreItemAdapter(List<FirestoreItem> items, OnItemInteractionListener listener) {
         this.itemList = items;
         this.listener = listener;
     }
 
+    // Metodo per impostare la lista di oggetti Item
     public void setItems(List<FirestoreItem> items) {
         this.itemList = items;
         notifyDataSetChanged();
     }
 
+    // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView textView;
         Button buttonEdit, buttonDelete;
@@ -47,6 +51,7 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         }
     }
 
+    // Metodi della classe base Adapter
     @NonNull
     @Override
     public FirestoreItemAdapter.ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -54,6 +59,7 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         return new ItemViewHolder(v);
     }
 
+    // Metodo per impostare il testo dell'oggetto Item
     @Override
     public void onBindViewHolder(@NonNull FirestoreItemAdapter.ItemViewHolder holder, int position) {
         FirestoreItem item = itemList.get(position);
@@ -63,6 +69,7 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));
     }
 
+    // Metodo per ottenere il numero di oggetti Item
     @Override
     public int getItemCount() {
         return itemList.size();

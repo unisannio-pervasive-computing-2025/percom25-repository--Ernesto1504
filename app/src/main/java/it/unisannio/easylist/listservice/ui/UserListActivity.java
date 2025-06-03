@@ -16,8 +16,10 @@ import it.unisannio.easylist.R;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
 
+//Classe per gestire l'accesso dell'utente alla lista
 public class UserListActivity extends AppCompatActivity {
 
+    //Classe per gestire gli oggetti Item
     private FirebaseFirestore firestore;
     private FirestoreItemAdapter userAdapter;
 
@@ -36,6 +38,7 @@ public class UserListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        //Controllo se l'utente è autenticato
         userUid = getIntent().getStringExtra("user_uid");
         if (userUid == null) {
             Toast.makeText(this, "Utente non autenticato", Toast.LENGTH_SHORT).show();
@@ -43,8 +46,10 @@ public class UserListActivity extends AppCompatActivity {
             return;
         }
 
+        //Inizializzazione del ViewModel
         firestore = FirebaseFirestore.getInstance();
 
+        //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
@@ -53,6 +58,7 @@ public class UserListActivity extends AppCompatActivity {
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
+        //Inizializzazione dell'adapter
         userAdapter = new FirestoreItemAdapter(new ArrayList<>(), new FirestoreItemAdapter.OnItemInteractionListener() {
             @Override
             public void onEdit(FirestoreItem item) {
@@ -68,6 +74,7 @@ public class UserListActivity extends AppCompatActivity {
 
         loadListsFromFirestore();
 
+        //Inizializzazione del spinner delle liste
         spinnerLists.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -97,6 +104,7 @@ public class UserListActivity extends AppCompatActivity {
         });
     }
 
+    //Metodo per mostrare il dialog di modifica dell'oggetto
     private void showEditDialogUser(FirestoreItem item) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica elemento");
@@ -113,6 +121,7 @@ public class UserListActivity extends AppCompatActivity {
         builder.show();
     }
 
+    //Metodo per ottenere le liste da Firestore
     private void loadListsFromFirestore() {
         firestore.collection("users").document(userUid).collection("lists")
                 .get()
@@ -136,6 +145,7 @@ public class UserListActivity extends AppCompatActivity {
                 });
     }
 
+    //Metodo per ottenere gli oggetti Item da Firestore
     private void loadItemsFromFirestore(String listId) {
         firestore.collection("users").document(userUid)
                 .collection("lists").document(listId)
@@ -152,6 +162,7 @@ public class UserListActivity extends AppCompatActivity {
                 });
     }
 
+    //Metodo per creare una lista in Firestore
     private void createListInFirestore(String name) {
         Map<String, Object> data = new HashMap<>();
         data.put("name", name);
@@ -161,6 +172,7 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(docRef -> loadListsFromFirestore());
     }
 
+    //Metodo per aggiungere un oggetto in Firestore
     private void addItemToFirestore(String name) {
         if (selectedListUid == null) {
             Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
@@ -175,6 +187,7 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(ref -> loadItemsFromFirestore(selectedListUid));
     }
 
+    //Metodo per aggiornare un oggetto in Firestore
     private void updateItemInFirestore(FirestoreItem item, String newName) {
         if (selectedListUid == null) return;
         firestore.collection("users").document(userUid)
@@ -184,6 +197,7 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid));
     }
 
+    //Metodo per eliminare un oggetto in Firestore
     private void deleteItemFromFirestore(FirestoreItem item) {
         if (selectedListUid == null) return;
         firestore.collection("users").document(userUid)

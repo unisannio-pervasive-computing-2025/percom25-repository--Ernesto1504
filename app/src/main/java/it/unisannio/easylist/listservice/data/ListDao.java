@@ -9,11 +9,14 @@ import java.util.List;
 
 import it.unisannio.easylist.listservice.model.ListEntity;
 
+//Classe per gestire gli oggetti List di Room
 @Dao
 public interface ListDao {
+    //Metodi per gestire gli oggetti List
     @Insert
     void insert(ListEntity list);
 
+    //Metodi per ottenere gli oggetti List
     @Query("SELECT * FROM lists")
     LiveData<List<ListEntity>> getAllLists();
 }

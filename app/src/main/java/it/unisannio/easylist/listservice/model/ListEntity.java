@@ -7,6 +7,7 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+//Classe per gestire gli oggetti List di Room
 @Entity(tableName = "lists")
 public class ListEntity {
     @PrimaryKey(autoGenerate = true)

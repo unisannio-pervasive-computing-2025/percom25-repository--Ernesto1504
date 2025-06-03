@@ -10,7 +10,8 @@
         android:id="@+id/editTextListName"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:hint="Nome della lista" />
+        android:hint="Nome della lista"
+        android:inputType="text" />
 
     <Button
         android:id="@+id/buttonCreateList"
