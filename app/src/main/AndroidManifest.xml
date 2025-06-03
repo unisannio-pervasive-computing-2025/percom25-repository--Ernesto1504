@@ -23,7 +23,6 @@
         </activity>
         <activity android:name=".authservice.auth.RegisterActivity" />
         <activity android:name=".authservice.ui.UserHomeActivity" />
-        <activity android:name=".authservice.ui.GuestHomeActivity" />
 
         <!-- Activity di NOTA -->
         <activity android:name=".listservice.ui.GuestListActivity" />
