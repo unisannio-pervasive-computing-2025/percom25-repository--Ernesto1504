@@ -26,6 +26,7 @@
         <!-- Activity di NOTA -->
         <activity android:name=".listservice.ui.GuestListActivity" />
         <activity android:name=".listservice.ui.UserListActivity" />
+        <activity android:name=".listservice.ui.FlyerListActivity" />
 
     </application>
 </manifest>

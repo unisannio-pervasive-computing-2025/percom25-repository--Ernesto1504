@@ -35,7 +35,7 @@ public class UserHomeActivity extends AppCompatActivity {
     private void proceedToList(String userUid) {
         Toast.makeText(this, "Accesso utente riuscito", Toast.LENGTH_SHORT).show();
 
-        Intent intent = new Intent(this, UserListActivity.class);
+        Intent intent = new Intent(this, FlyerListActivity.class);
         intent.putExtra("user_uid", userUid);
         startActivity(intent);
         finish();
