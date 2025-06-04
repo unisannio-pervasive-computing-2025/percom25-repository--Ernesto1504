@@ -107,7 +107,19 @@ public class UserListActivity extends AppCompatActivity {
         });
 
         Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
-        buttonShowFlyer.setOnClickListener(v -> mostraVolantinoPDF("1-SUPERSTORE-3-12-GIUGNO.pdf"));
+        // Ricevi volantino selezionato (PDF o PNG)
+        String selectedFlyer = getIntent().getStringExtra("selected_flyer");
+        if (selectedFlyer != null && !selectedFlyer.isEmpty()) {
+            if (selectedFlyer.endsWith(".pdf")) {
+                mostraVolantinoPDF(selectedFlyer);
+            } else if (selectedFlyer.endsWith(".png") || selectedFlyer.endsWith(".jpg")) {
+                mostraVolantinoPNG(selectedFlyer);
+            } else {
+                Toast.makeText(this, "Formato volantino non supportato: " + selectedFlyer, Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
+        }
 
         buttonCreateList.setOnClickListener(v -> {
             String listName = editTextListName.getText().toString().trim();
