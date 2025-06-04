@@ -1,7 +1,9 @@
 package it.unisannio.easylist.listservice.ui;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebView;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,10 +11,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 
+import java.io.IOException;
+import java.net.URLEncoder;
 import java.util.*;
 import java.io.File;
 
@@ -26,6 +32,7 @@ public class UserListActivity extends AppCompatActivity {
     //Classe per gestire gli oggetti Item
     private FirebaseFirestore firestore;
     private FirestoreItemAdapter userAdapter;
+    private WebView webViewFlyer;
 
     private String userUid;
     private String selectedListUid = null;
@@ -53,6 +60,9 @@ public class UserListActivity extends AppCompatActivity {
         //Inizializzazione del ViewModel
         firestore = FirebaseFirestore.getInstance();
         firestore.useEmulator("10.0.2.2", 8182);
+        FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
+        firebaseAppCheck.installAppCheckProviderFactory(
+                DebugAppCheckProviderFactory.getInstance());
 
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
@@ -62,6 +72,8 @@ public class UserListActivity extends AppCompatActivity {
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
         Button buttonRenameList = findViewById(R.id.buttonRenameList);
         Button buttonDeleteList = findViewById(R.id.buttonDeleteList);
+        webViewFlyer = findViewById(R.id.webViewFlyer);
+
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -95,7 +107,7 @@ public class UserListActivity extends AppCompatActivity {
         });
 
         Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
-        buttonShowFlyer.setOnClickListener(v -> mostraVolantinoPNG("volantino.png"));
+        buttonShowFlyer.setOnClickListener(v -> mostraVolantinoPDF("1-SUPERSTORE-3-12-GIUGNO.pdf"));
 
         buttonCreateList.setOnClickListener(v -> {
             String listName = editTextListName.getText().toString().trim();
@@ -158,6 +170,38 @@ public class UserListActivity extends AppCompatActivity {
         }).addOnFailureListener(e -> {
             Toast.makeText(this, "Errore caricamento volantino: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void mostraVolantinoPDF(String fileName) {
+        FirebaseStorage storage = FirebaseStorage.getInstance();
+        storage.useEmulator("10.0.2.2", 9199); // Solo se usi l'emulatore
+
+        StorageReference pdfRef = storage.getReference("flyers/" + fileName);
+
+        ImageView flyerView = findViewById(R.id.imageViewFlyer);
+        if (flyerView != null) flyerView.setVisibility(View.GONE);
+
+        webViewFlyer.setVisibility(View.VISIBLE);
+        webViewFlyer.getSettings().setJavaScriptEnabled(true);
+        webViewFlyer.getSettings().setAllowFileAccess(true);
+        webViewFlyer.getSettings().setAllowUniversalAccessFromFileURLs(true);
+        webViewFlyer.getSettings().setBuiltInZoomControls(true);
+        webViewFlyer.getSettings().setDisplayZoomControls(false);
+
+        try {
+            File localFile = File.createTempFile("volantino", ".pdf");
+            pdfRef.getFile(localFile)
+                    .addOnSuccessListener(taskSnapshot -> {
+                        String pdfPath = "file://" + localFile.getAbsolutePath();
+                        String viewerUrl = "file:///android_asset/pdfjs/web/viewer.html?file=" + Uri.encode(pdfPath);
+                        webViewFlyer.loadUrl(viewerUrl);
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Errore download PDF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
+        } catch (IOException e) {
+            Toast.makeText(this, "Errore creazione file: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto
