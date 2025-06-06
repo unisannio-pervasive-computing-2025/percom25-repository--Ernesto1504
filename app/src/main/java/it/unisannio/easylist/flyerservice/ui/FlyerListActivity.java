@@ -1,4 +1,4 @@
-package it.unisannio.easylist.listservice.ui;
+package it.unisannio.easylist.flyerservice.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import it.unisannio.easylist.R;
+import it.unisannio.easylist.listservice.ui.UserListActivity;
+
 public class FlyerListActivity extends AppCompatActivity{
     private ListView listViewFlyers;
     private List<String> flyerNames = new ArrayList<>();
