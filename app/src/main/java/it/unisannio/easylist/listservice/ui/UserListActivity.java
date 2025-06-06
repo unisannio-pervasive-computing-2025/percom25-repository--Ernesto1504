@@ -106,7 +106,7 @@ public class UserListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) { }
         });
 
-        Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
+        //Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
         // Ricevi volantino selezionato (PDF o PNG)
         String selectedFlyer = getIntent().getStringExtra("selected_flyer");
         if (selectedFlyer != null && !selectedFlyer.isEmpty()) {

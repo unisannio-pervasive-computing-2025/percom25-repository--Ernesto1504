@@ -61,11 +61,12 @@
         android:scaleType="fitCenter"
         android:visibility="gone"/>
 
-    <Button
+
+    <!--<Button
         android:id="@+id/buttonShowFlyer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mostra Volantino" />
+        android:text="Mostra Volantino" />-->
 
     <WebView
         android:id="@+id/webViewFlyer"
