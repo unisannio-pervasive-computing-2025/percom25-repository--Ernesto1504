@@ -27,5 +27,7 @@
         <activity android:name=".listservice.ui.GuestListActivity" />
         <activity android:name=".listservice.ui.UserListActivity" />
 
+        <!-- Activity di layout-frontend -->
+        <activity android:name=".listservice.ui.ShowGuestListsActivity"/>
     </application>
 </manifest>

@@ -10,12 +10,13 @@ import androidx.appcompat.app.AppCompatActivity; //libreria per gestire l'activi
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.listservice.ui.GuestListActivity;
 import it.unisannio.easylist.authservice.ui.UserHomeActivity;
+import it.unisannio.easylist.listservice.ui.ShowGuestListsActivity;
+
 import com.google.firebase.auth.FirebaseAuth; //libreria per gestire l'autenticazione Firebase
 import com.google.firebase.auth.FirebaseUser; //libreria per gestire l'utente loggato
 
 //classe per gestire l'activity di login
 public class LoginActivity extends AppCompatActivity {
-
     EditText emailInput, passwordInput; //input per inserire email e password
     Button loginBtn, guestBtn, registerBtn; //bottoni per gestire le azioni dell'utente
     FirebaseAuth mAuth; //oggetto per gestire l'autenticazione Firebase
