@@ -16,6 +16,8 @@ import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
+import org.json.JSONObject;
+import java.nio.charset.StandardCharsets;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -36,6 +38,7 @@ public class UserListActivity extends AppCompatActivity {
 
     private String userUid;
     private String selectedListUid = null;
+    private Map<String, Double> itemPrices = new HashMap<>(); // Mappa per memorizzare i prezzi degli oggetti
 
     private Spinner spinnerLists;
     private EditText editTextItem;
@@ -64,6 +67,32 @@ public class UserListActivity extends AppCompatActivity {
         firebaseAppCheck.installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance());
 
+        FirebaseStorage storage = FirebaseStorage.getInstance();
+        storage.useEmulator("10.0.2.2", 9199); // Assicurati che il tuo emulatore punti a localhost
+
+        StorageReference prezziRef = storage.getReference("prices/prezzi_prodotti.json");
+
+        prezziRef.getBytes(1024 * 1024) // Fino a 1MB
+                .addOnSuccessListener(bytes -> {
+                    try {
+                        String json = new String(bytes, StandardCharsets.UTF_8);
+                        JSONObject jsonObject = new JSONObject(json);
+                        Iterator<String> keys = jsonObject.keys();
+                        while (keys.hasNext()) {
+                            String key = keys.next().toLowerCase(Locale.ROOT);
+                            double prezzo = jsonObject.getDouble(key);
+                            itemPrices.put(key, prezzo);
+                        }
+                        Toast.makeText(this, "Prezzi caricati", Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Errore parsing prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Errore caricamento prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+
+
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextItem = findViewById(R.id.editTextItem);
@@ -91,7 +120,7 @@ public class UserListActivity extends AppCompatActivity {
         });
         recyclerView.setAdapter(userAdapter);
 
-        loadListsFromFirestore();
+        loadListsFromFirestore(null);
 
         //Inizializzazione del spinner delle liste
         spinnerLists.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -233,7 +262,6 @@ public class UserListActivity extends AppCompatActivity {
         builder.show();
     }
 
-
     private void showEditListDialog(FirestoreList list) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica nome lista");
@@ -254,7 +282,7 @@ public class UserListActivity extends AppCompatActivity {
         firestore.collection("users").document(userUid)
                 .collection("lists").document(listId)
                 .update("name", newName)
-                .addOnSuccessListener(unused -> loadListsFromFirestore());
+                .addOnSuccessListener(unused -> loadListsFromFirestore(null));
     }
 
     private void deleteListFromFirestore(String listId) {
@@ -264,12 +292,12 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(unused -> {
                     selectedListUid = null;
                     userAdapter.setItems(new ArrayList<>());
-                    loadListsFromFirestore();
+                    loadListsFromFirestore(null);
                 });
     }
 
     //Metodo per ottenere le liste da Firestore
-    private void loadListsFromFirestore() {
+    private void loadListsFromFirestore(Runnable afterLoad) {
         firestore.collection("users").document(userUid).collection("lists")
                 .get()
                 .addOnSuccessListener(result -> {
@@ -287,9 +315,23 @@ public class UserListActivity extends AppCompatActivity {
                         spinnerAdapterUser.notifyDataSetChanged();
                     }
                     if (!localListsUser.isEmpty()) {
-                        spinnerLists.setSelection(0);
+                        if (selectedListUid == null) {
+                            spinnerLists.setSelection(0);
+                        } else {
+                            selectListInSpinner(selectedListUid);
+                        }
                     }
+                    if (afterLoad != null) afterLoad.run();
                 });
+    }
+
+    private void selectListInSpinner(String listId) {
+        for (int i = 0; i < localListsUser.size(); i++) {
+            if (localListsUser.get(i).firestoreId.equals(listId)) {
+                spinnerLists.setSelection(i);
+                break;
+            }
+        }
     }
 
     //Metodo per ottenere gli oggetti Item da Firestore
@@ -302,8 +344,9 @@ public class UserListActivity extends AppCompatActivity {
                     List<FirestoreItem> items = new ArrayList<>();
                     for (QueryDocumentSnapshot doc : snapshot) {
                         String name = doc.getString("name");
+                        double price = doc.contains("price") ? doc.getDouble("price") : 0.0;
                         String id = doc.getId();
-                        items.add(new FirestoreItem(id, name));
+                        items.add(new FirestoreItem(id, name, price));
                     }
                     userAdapter.setItems(items);
                 });
@@ -316,7 +359,16 @@ public class UserListActivity extends AppCompatActivity {
         firestore.collection("users").document(userUid)
                 .collection("lists")
                 .add(data)
-                .addOnSuccessListener(docRef -> loadListsFromFirestore())
+                .addOnSuccessListener(docRef -> {
+                    loadListsFromFirestore(() -> {
+                        // Dopo aver ricaricato le liste, seleziona la nuova lista
+                        selectedListUid = docRef.getId();
+                        // Imposta lo spinner sulla nuova lista
+                        selectListInSpinner(selectedListUid);
+                        // Carica subito gli item della nuova lista
+                        loadItemsFromFirestore(selectedListUid);
+                    });
+                })
                 .addOnFailureListener(e -> {
                     Toast.makeText(this, "Errore nella creazione lista: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
@@ -328,8 +380,19 @@ public class UserListActivity extends AppCompatActivity {
             Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        String itemKey = name.toLowerCase(Locale.ROOT);
+        if (!itemPrices.containsKey(itemKey)) {
+            Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + name, Toast.LENGTH_SHORT).show();
+            return; // blocca l'aggiunta
+        }
+
+        double prezzo = itemPrices.get(itemKey);
+
         Map<String, Object> item = new HashMap<>();
         item.put("name", name);
+        item.put("price", prezzo);
+
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
                 .collection("items")
@@ -340,10 +403,23 @@ public class UserListActivity extends AppCompatActivity {
     //Metodo per aggiornare un oggetto in Firestore
     private void updateItemInFirestore(FirestoreItem item, String newName) {
         if (selectedListUid == null) return;
+
+        String itemKey = newName.toLowerCase(Locale.ROOT);
+        if (!itemPrices.containsKey(itemKey)) {
+            Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + newName, Toast.LENGTH_SHORT).show();
+            return; // blocca la modifica
+        }
+
+        double newPrice = itemPrices.get(itemKey);
+
+        Map<String, Object> updatedData = new HashMap<>();
+        updatedData.put("name", newName);
+        updatedData.put("price", newPrice);
+
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
                 .collection("items").document(item.firestoreId)
-                .update("name", newName)
+                .update(updatedData)
                 .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid));
     }
 
@@ -365,5 +441,4 @@ public class UserListActivity extends AppCompatActivity {
         }
         return null;
     }
-
 }

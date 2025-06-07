@@ -40,12 +40,13 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
 
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
-        TextView textView;
+        TextView textView, textViewPrice;
         Button buttonEdit, buttonDelete;
 
         public ItemViewHolder(View view) {
             super(view);
             textView = view.findViewById(R.id.textViewItem);
+            textViewPrice = view.findViewById(R.id.textViewPrice);
             buttonEdit = view.findViewById(R.id.buttonEdit);
             buttonDelete = view.findViewById(R.id.buttonDelete);
         }
@@ -64,6 +65,7 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
     public void onBindViewHolder(@NonNull FirestoreItemAdapter.ItemViewHolder holder, int position) {
         FirestoreItem item = itemList.get(position);
         holder.textView.setText(item.name);
+        holder.textViewPrice.setText("€" + item.price);
 
         holder.buttonDelete.setOnClickListener(v -> listener.onDelete(item));
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));
