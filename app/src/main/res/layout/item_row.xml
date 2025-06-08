@@ -14,7 +14,8 @@ android:layout_marginTop="8dp">
         <TextView
             android:id="@+id/item_text_view"
             android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_toLeftOf="@+id/modify_button"
             android:padding="6dp"
             android:shadowColor="@color/black"
             android:textSize="30sp"
@@ -25,6 +26,7 @@ android:layout_marginTop="8dp">
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
+            android:layout_marginStart="5dp"
             android:layout_toLeftOf="@id/delete_button"
             android:src="@drawable/ic_modify"
             android:background="@color/green"

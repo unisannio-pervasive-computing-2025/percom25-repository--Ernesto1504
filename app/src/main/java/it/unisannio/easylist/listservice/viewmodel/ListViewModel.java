@@ -21,6 +21,7 @@ public class ListViewModel extends AndroidViewModel {
     private final MediatorLiveData<List<Item>> items = new MediatorLiveData<>(); //LiveData per gli oggetti Item
     private LiveData<List<Item>> currentSource; //LiveData corrente per gli oggetti Item
 
+
     //Costruttore
     public ListViewModel(@NonNull Application application) {
         super(application);

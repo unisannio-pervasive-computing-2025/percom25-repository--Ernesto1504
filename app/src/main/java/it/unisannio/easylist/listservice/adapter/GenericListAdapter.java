@@ -12,16 +12,16 @@ import it.unisannio.easylist.R;
 
 import java.util.List;
 
-import it.unisannio.easylist.listservice.model.Item;
 import it.unisannio.easylist.listservice.model.ListEntity;
 
 public class GenericListAdapter extends RecyclerView.Adapter<GenericListAdapter.GenericListViewHolder>{
 
-    List<ListEntity> lists;
+    private List<ListEntity> lists;
     private final GenericListAdapter.OnListInteractionListener listener;
 
-    //Interfaccia per gestire le azioni di modifica e cancellazione di liste
+    //Interfaccia per gestire le azioni di accesso, modifica e cancellazione di liste
     public interface OnListInteractionListener {
+        void onListClick(ListEntity list);
         void onEdit(ListEntity list);
         void onDelete(ListEntity list);
     }
@@ -31,7 +31,10 @@ public class GenericListAdapter extends RecyclerView.Adapter<GenericListAdapter.
         this.listener = listener;
     }
 
-    //TODO serve il metodo setLists?
+    public void setLists(List<ListEntity> lists) {
+        this.lists = lists;
+        notifyDataSetChanged();
+    }
 
     @NonNull
     @Override
@@ -45,6 +48,7 @@ public class GenericListAdapter extends RecyclerView.Adapter<GenericListAdapter.
         ListEntity list = this.lists.get(position);
         holder.text.setText(list.name);
 
+        holder.itemView.setOnClickListener((View v) -> listener.onListClick(list));
         holder.editButton.setOnClickListener((View v) -> listener.onEdit(list));
         holder.deleteButton.setOnClickListener((View v) -> listener.onDelete(list));
     }

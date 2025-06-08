@@ -18,16 +18,18 @@
             android:id="@+id/list_text_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_toLeftOf="@+id/modify_button"
             android:padding="15dp"
             android:shadowColor="@color/black"
             android:text="Titolo Lista"
-            android:textSize="30dp" />
+            android:textSize="20dp" />
 
         <ImageButton
             android:id="@+id/modify_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
+            android:layout_marginStart="5dp"
             android:padding="6dp"
             android:layout_toLeftOf="@id/delete_button"
             android:src="@drawable/ic_modify"

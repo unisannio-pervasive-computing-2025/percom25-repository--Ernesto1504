@@ -37,7 +37,7 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.useEmulator("10.0.2.2", 9099);
 
         loginBtn.setOnClickListener(v -> loginUser()); //imposta un listener per il pulsante di login, che richiama il metodo loginUser quando viene cliccato
-        guestBtn.setOnClickListener(v -> startActivity(new Intent(this, GuestListActivity.class))); //imposta un listener per il pulsante di ospite, che avvia l'activity GuestListActivity quando viene cliccato
+        guestBtn.setOnClickListener(v -> startActivity(new Intent(this, ShowGuestListsActivity.class))); //imposta un listener per il pulsante di ospite, che avvia l'activity GuestListActivity quando viene cliccato
         registerBtn.setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class))); //imposta un listener per il pulsante di registrazione, che avvia l'activity RegisterActivity quando viene cliccato
     }
 
