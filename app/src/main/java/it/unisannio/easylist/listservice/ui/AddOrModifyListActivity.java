@@ -25,6 +25,7 @@ public class AddOrModifyListActivity extends AppCompatActivity {
     public static final int CREATE_OP = 1;
     public static final int EDIT_OP = 2;
     public static final String EXTRA_ID = "it.unisannio.easylist.EXTRA_ID";
+    public static final int DEFAULT_ID = -1;
     public static final String EXTRA_NAME = "it.unisannio.easylist.EXTRA_NAME";
 
     private ListViewModel listViewModel;
@@ -42,7 +43,6 @@ public class AddOrModifyListActivity extends AppCompatActivity {
 
         Intent fromPreviousAct = getIntent();
         int operationToDo = fromPreviousAct.getIntExtra(EXTRA_OP, DEFAULT_OP);
-        Toast.makeText(this, "operation: " + operationToDo, Toast.LENGTH_LONG).show();
 
         if (operationToDo == EDIT_OP){
             editText.setText(fromPreviousAct.getStringExtra(EXTRA_NAME));
