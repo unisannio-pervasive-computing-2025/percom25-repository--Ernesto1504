@@ -10,12 +10,13 @@ import androidx.appcompat.app.AppCompatActivity; //libreria per gestire l'activi
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.listservice.ui.GuestListActivity;
 import it.unisannio.easylist.authservice.ui.UserHomeActivity;
+import it.unisannio.easylist.listservice.ui.ShowGuestListsActivity;
+
 import com.google.firebase.auth.FirebaseAuth; //libreria per gestire l'autenticazione Firebase
 import com.google.firebase.auth.FirebaseUser; //libreria per gestire l'utente loggato
 
 //classe per gestire l'activity di login
 public class LoginActivity extends AppCompatActivity {
-
     EditText emailInput, passwordInput; //input per inserire email e password
     Button loginBtn, guestBtn, registerBtn; //bottoni per gestire le azioni dell'utente
     FirebaseAuth mAuth; //oggetto per gestire l'autenticazione Firebase
@@ -36,7 +37,7 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.useEmulator("10.0.2.2", 9099);
 
         loginBtn.setOnClickListener(v -> loginUser()); //imposta un listener per il pulsante di login, che richiama il metodo loginUser quando viene cliccato
-        guestBtn.setOnClickListener(v -> startActivity(new Intent(this, GuestListActivity.class))); //imposta un listener per il pulsante di ospite, che avvia l'activity GuestListActivity quando viene cliccato
+        guestBtn.setOnClickListener(v -> startActivity(new Intent(this, ShowGuestListsActivity.class))); //imposta un listener per il pulsante di ospite, che avvia l'activity GuestListActivity quando viene cliccato
         registerBtn.setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class))); //imposta un listener per il pulsante di registrazione, che avvia l'activity RegisterActivity quando viene cliccato
     }
 

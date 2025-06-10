@@ -3,7 +3,7 @@ package it.unisannio.easylist.listservice.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -40,13 +40,13 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView textView;
-        Button buttonEdit, buttonDelete;
+        ImageButton buttonEdit, buttonDelete;
 
         public ItemViewHolder(View view) {
             super(view);
-            textView = view.findViewById(R.id.textViewItem);
-            buttonEdit = view.findViewById(R.id.buttonEdit);
-            buttonDelete = view.findViewById(R.id.buttonDelete);
+            textView = view.findViewById(R.id.item_text_view);
+            buttonEdit = view.findViewById(R.id.modify_button);
+            buttonDelete = view.findViewById(R.id.delete_button);
         }
     }
 
