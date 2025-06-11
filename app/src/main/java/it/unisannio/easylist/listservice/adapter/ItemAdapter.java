@@ -3,6 +3,7 @@ package it.unisannio.easylist.listservice.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -25,8 +26,6 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
         void onDelete(Item item);
         void onIncreaseQuantity(Item item);
         void onDecreaseQuantity(Item item);
-
-        void onQuantityChanged(Item item);
     }
 
     // Costruttore con parametri
@@ -44,8 +43,8 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView textView, textViewQuantity;
-        Button buttonEdit, buttonDelete, buttonIncrease, buttonDecrease;
-
+        Button buttonIncrease, buttonDecrease;
+        ImageButton buttonEdit, buttonDelete;
         public ItemViewHolder(View view) {
             super(view);
             textView = view.findViewById(R.id.textViewItem);
@@ -74,20 +73,21 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
 
         holder.buttonDelete.setOnClickListener(v -> listener.onDelete(item));
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));
-
-        holder.buttonIncrease.setOnClickListener(v -> {
-            item.quantità++;
-            notifyItemChanged(position);
-            listener.onQuantityChanged(item);
-        });
-
-        holder.buttonDecrease.setOnClickListener(v -> {
-            if (item.quantità > 1) {
-                item.quantità--;
-                notifyItemChanged(position);
-                listener.onQuantityChanged(item);
-            }
-        });
+        holder.buttonIncrease.setOnClickListener(v -> listener.onIncreaseQuantity(item));
+        holder.buttonDecrease.setOnClickListener(v -> listener.onDecreaseQuantity(item));
+//        holder.buttonIncrease.setOnClickListener(v -> {
+//            item.quantità++;
+//            notifyItemChanged(position);
+//            listener.onQuantityChanged(item);
+//        });
+//
+//        holder.buttonDecrease.setOnClickListener(v -> {
+//            if (item.quantità > 1) {
+//                item.quantità--;
+//                notifyItemChanged(position);
+//                listener.onQuantityChanged(item);
+//            }
+//        });
     }
 
     // Metodo per ottenere il numero di oggetti Item

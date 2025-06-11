@@ -22,6 +22,7 @@
             android:padding="15dp"
             android:shadowColor="@color/black"
             android:text="Titolo Lista"
+
             android:textSize="20dp" />
 
         <ImageButton
