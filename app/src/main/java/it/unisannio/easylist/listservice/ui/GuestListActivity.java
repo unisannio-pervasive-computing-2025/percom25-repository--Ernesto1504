@@ -71,15 +71,10 @@ public class GuestListActivity extends AppCompatActivity {
 
             @Override
             public void onDecreaseQuantity(Item item) {
-                if (item.quantità > 0) {
+                if (item.quantità > 1) {
                     int newQuantity = item.quantità - 1;
                     listViewModel.updateQuantita(item.id, newQuantity);
                 }
-            }
-
-            @Override
-            public void onQuantityChanged(Item item) {
-
             }
         });
         recyclerView.setAdapter(guestAdapter);

@@ -65,18 +65,31 @@ public class ShowItemsActivity extends AppCompatActivity {
             public void onDelete(Item item) {
                 listViewModel.delete(item);
             }
+
+            @Override
+            public void onIncreaseQuantity(Item item) {
+                int newQuantity = item.quantità + 1;
+                listViewModel.updateQuantita(item.id, newQuantity);
+            }
+
+            @Override
+            public void onDecreaseQuantity(Item item) {
+                if (item.quantità > 0) {
+                    int newQuantity = item.quantità - 1;
+                    listViewModel.updateQuantita(item.id, newQuantity);
+                }
+            }
+
         });
 
         itemRecyclerView.setAdapter(itemAdapter);
 
         listViewModel.getItemsForList(currentListId).observe(this, items -> itemAdapter.setItems(items));
 
-
-
         addItemButton.setOnClickListener((View view) -> {
             String itemName = itemToAdd.getText().toString();
             if(!itemName.strip().equals("")){
-                listViewModel.insert(new Item(itemName, currentListId));
+                listViewModel.insert(new Item(itemName, currentListId, 1));
             }
             itemToAdd.setText("");
         });
