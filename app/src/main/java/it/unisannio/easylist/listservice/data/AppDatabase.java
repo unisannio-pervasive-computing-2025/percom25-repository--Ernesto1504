@@ -12,7 +12,7 @@ import it.unisannio.easylist.listservice.model.Item;
 import it.unisannio.easylist.listservice.model.ListEntity;
 
 //Classe per gestire il database Room
-@Database(entities = {Item.class, ListEntity.class}, version = 3, exportSchema = false)
+@Database(entities = {Item.class, ListEntity.class}, version = 5, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
     private static AppDatabase instance; //Oggetto per gestire il database
 

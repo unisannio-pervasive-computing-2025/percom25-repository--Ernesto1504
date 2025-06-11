@@ -1,4 +1,5 @@
 [versions]
+androidPdfViewer = "3.2.0-beta.1"
 kotlin = "2.0.21"
 agp = "8.10.1"
 
@@ -18,6 +19,8 @@ junit = "4.13.2"
 junit-ext = "1.1.5"
 espresso = "3.5.1"
 firebaseFirestore = "25.1.4"
+firebaseStorage = "21.0.2"
+firebaseAppcheckDebug = "18.0.0"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -26,6 +29,7 @@ kotlin-kapt = { id = "org.jetbrains.kotlin.kapt"}
 
 [libraries]
 # Android base
+android-pdf-viewer = { module = "com.github.barteksc:android-pdf-viewer", version.ref = "androidPdfViewer" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 google-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
@@ -48,3 +52,5 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junit-ext" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebaseFirestore" }
+firebase-storage = { group = "com.google.firebase", name = "firebase-storage", version.ref = "firebaseStorage" }
+firebase-appcheck-debug = { group = "com.google.firebase", name = "firebase-appcheck-debug", version.ref = "firebaseAppcheckDebug" }

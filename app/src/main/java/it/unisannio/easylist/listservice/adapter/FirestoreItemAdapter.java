@@ -25,6 +25,7 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
     public interface OnItemInteractionListener {
         void onEdit(FirestoreItem item);
         void onDelete(FirestoreItem item);
+        void onQuantityChanged(FirestoreItem item);
     }
 
     // Costruttore con parametri
@@ -39,16 +40,24 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         notifyDataSetChanged();
     }
 
+    public List<FirestoreItem> getItems() {
+        return itemList;
+    }
+
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
-        TextView textView;
-        ImageButton buttonEdit, buttonDelete;
+        TextView textView, textViewPrice, textViewQuantity;
+        Button buttonEdit, buttonDelete, buttonIncrease, buttonDecrease;
 
         public ItemViewHolder(View view) {
             super(view);
-            textView = view.findViewById(R.id.item_text_view);
-            buttonEdit = view.findViewById(R.id.modify_button);
-            buttonDelete = view.findViewById(R.id.delete_button);
+            textView = view.findViewById(R.id.textViewItem);
+            textViewPrice = view.findViewById(R.id.textViewPrice);
+            textViewQuantity = view.findViewById(R.id.textViewQuantity);
+            buttonEdit = view.findViewById(R.id.buttonEdit);
+            buttonDelete = view.findViewById(R.id.buttonDelete);
+            buttonIncrease = view.findViewById(R.id.buttonIncrease);
+            buttonDecrease = view.findViewById(R.id.buttonDecrease);
         }
     }
 
@@ -65,9 +74,28 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
     public void onBindViewHolder(@NonNull FirestoreItemAdapter.ItemViewHolder holder, int position) {
         FirestoreItem item = itemList.get(position);
         holder.textView.setText(item.name);
+        holder.textViewQuantity.setText(String.valueOf(item.quantity));
+
+        double price = item.price;
+        String formattedPrice = String.format("%.2f", price);
+        holder.textViewPrice.setText("€" + formattedPrice);
 
         holder.buttonDelete.setOnClickListener(v -> listener.onDelete(item));
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));
+
+        holder.buttonIncrease.setOnClickListener(v -> {
+            item.quantity++;
+            notifyItemChanged(position);
+            listener.onQuantityChanged(item);
+        });
+
+        holder.buttonDecrease.setOnClickListener(v -> {
+            if (item.quantity > 1) {
+                item.quantity--;
+                notifyItemChanged(position);
+                listener.onQuantityChanged(item);
+            }
+        });
     }
 
     // Metodo per ottenere il numero di oggetti Item

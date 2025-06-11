@@ -75,5 +75,9 @@ public class ListViewModel extends AndroidViewModel {
         useCases.updateListName(listId, newName);
     }
 
+    public void updateQuantita(int itemId, int quantita) {
+        useCases.updateQuantita(itemId, quantita);
+    }
+
 }
 

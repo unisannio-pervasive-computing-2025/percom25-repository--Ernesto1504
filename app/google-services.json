@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "732620766736",
+    "firebase_url": "https://easylist-id-default-rtdb.firebaseio.com",
     "project_id": "easylist-id",
     "storage_bucket": "easylist-id.firebasestorage.app"
   },

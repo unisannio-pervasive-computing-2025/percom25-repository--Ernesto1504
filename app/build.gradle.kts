@@ -25,6 +25,7 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
 }
 
 dependencies {
@@ -40,7 +41,11 @@ dependencies {
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
+    implementation(libs.firebase.appcheck.debug)
     kapt(libs.androidx.room.compiler)
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    kapt("com.github.bumptech.glide:compiler:4.16.0")
 
     // Firebase
     implementation(libs.firebase.auth)

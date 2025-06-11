@@ -1,18 +1,32 @@
 package it.unisannio.easylist.listservice.ui;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebView;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+import org.json.JSONObject;
+import java.nio.charset.StandardCharsets;
 
+import java.io.IOException;
+import java.net.URLEncoder;
 import java.util.*;
+import java.io.File;
+
 
 import it.unisannio.easylist.R;
+import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
 
@@ -22,13 +36,16 @@ public class UserListActivity extends AppCompatActivity {
     //Classe per gestire gli oggetti Item
     private FirebaseFirestore firestore;
     private FirestoreItemAdapter userAdapter;
+    private WebView webViewFlyer;
 
     private String userUid;
     private String selectedListUid = null;
+    private Map<String, Double> itemPrices = new HashMap<>(); // Mappa per memorizzare i prezzi degli oggetti
 
     private Spinner spinnerLists;
     private EditText editTextItem;
     private EditText editTextListName;
+    private EditText editTextQuantity;
 
     private List<FirestoreList> localListsUser = new ArrayList<>();
     private ArrayAdapter<FirestoreList> spinnerAdapterUser;
@@ -36,7 +53,7 @@ public class UserListActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_user);
 
         //Controllo se l'utente è autenticato
         userUid = getIntent().getStringExtra("user_uid");
@@ -46,15 +63,50 @@ public class UserListActivity extends AppCompatActivity {
             return;
         }
 
+        FirebaseService firebaseService = FirebaseService.getInstance();
         //Inizializzazione del ViewModel
-        firestore = FirebaseFirestore.getInstance();
+        FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
+        firebaseAppCheck.installAppCheckProviderFactory(
+                DebugAppCheckProviderFactory.getInstance());
+
+        firestore = firebaseService.getFirestore();
+
+        FirebaseStorage storage = firebaseService.getStorage();
+
+        StorageReference prezziRef = storage.getReference("prices/prezzi_prodotti.json");
+
+        prezziRef.getBytes(1024 * 1024) // Fino a 1MB
+                .addOnSuccessListener(bytes -> {
+                    try {
+                        String json = new String(bytes, StandardCharsets.UTF_8);
+                        JSONObject jsonObject = new JSONObject(json);
+                        Iterator<String> keys = jsonObject.keys();
+                        while (keys.hasNext()) {
+                            String key = keys.next().toLowerCase(Locale.ROOT);
+                            double prezzo = jsonObject.getDouble(key);
+                            itemPrices.put(key, prezzo);
+                        }
+                        Toast.makeText(this, "Prezzi caricati", Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Errore parsing prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Errore caricamento prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+
 
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
+        editTextQuantity = findViewById(R.id.editTextQuantity); // Aggiunto per la quantità
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
+        Button buttonRenameList = findViewById(R.id.buttonRenameList);
+        Button buttonDeleteList = findViewById(R.id.buttonDeleteList);
+        webViewFlyer = findViewById(R.id.webViewFlyer);
+
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -69,10 +121,13 @@ public class UserListActivity extends AppCompatActivity {
             public void onDelete(FirestoreItem item) {
                 deleteItemFromFirestore(item);
             }
+
+            @Override
+            public void onQuantityChanged(FirestoreItem item) { updateItemQuantity(item); }
         });
         recyclerView.setAdapter(userAdapter);
 
-        loadListsFromFirestore();
+        loadListsFromFirestore(null);
 
         //Inizializzazione del spinner delle liste
         spinnerLists.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -87,6 +142,19 @@ public class UserListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) { }
         });
 
+        //Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
+        // Ricevi volantino selezionato (PDF o PNG)
+        String selectedFlyer = getIntent().getStringExtra("selected_flyer");
+        if (selectedFlyer != null && !selectedFlyer.isEmpty()) {
+            if (selectedFlyer.endsWith(".pdf")) {
+                mostraVolantinoPDF(selectedFlyer);
+            } else {
+                Toast.makeText(this, "Formato volantino non supportato: " + selectedFlyer, Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
+        }
+
         buttonCreateList.setOnClickListener(v -> {
             String listName = editTextListName.getText().toString().trim();
             if (!listName.isEmpty()) {
@@ -97,32 +165,160 @@ public class UserListActivity extends AppCompatActivity {
 
         buttonAdd.setOnClickListener(v -> {
             String itemName = editTextItem.getText().toString().trim();
-            if (!itemName.isEmpty()) {
-                addItemToFirestore(itemName);
-                editTextItem.setText("");
+            String quantityText = editTextQuantity.getText().toString().trim();
+            if (itemName.isEmpty() || quantityText.isEmpty()) {
+                Toast.makeText(this, "Inserisci nome e quantità", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int quantity = Integer.parseInt(quantityText);
+            addItemToFirestore(itemName, quantity);
+            editTextItem.setText("");
+            editTextQuantity.setText("");
+        });
+
+
+        buttonRenameList.setOnClickListener(v -> {
+            if (selectedListUid != null) {
+                FirestoreList selectedList = getListById(selectedListUid);
+                if (selectedList != null) {
+                    showEditListDialog(selectedList);
+                }
+            } else {
+                Toast.makeText(this, "Nessuna lista selezionata", Toast.LENGTH_SHORT).show();
             }
         });
+
+        buttonDeleteList.setOnClickListener(v -> {
+            if (selectedListUid != null) {
+                FirestoreList selectedList = getListById(selectedListUid);
+                if (selectedList != null) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Conferma eliminazione")
+                            .setMessage("Vuoi eliminare la lista '" + selectedList.name + "'?")
+                            .setPositiveButton("Sì", (dialog, which) -> deleteListFromFirestore(selectedListUid))
+                            .setNegativeButton("No", null)
+                            .show();
+                }
+            } else {
+                Toast.makeText(this, "Nessuna lista selezionata", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+    }
+
+    private void mostraVolantinoPDF(String fileName) {
+        FirebaseStorage storage = FirebaseStorage.getInstance();
+
+        StorageReference pdfRef = storage.getReference("flyers/" + fileName);
+
+        ImageView flyerView = findViewById(R.id.imageViewFlyer);
+        if (flyerView != null) flyerView.setVisibility(View.GONE);
+
+        webViewFlyer.setVisibility(View.VISIBLE);
+        webViewFlyer.getSettings().setJavaScriptEnabled(true);
+        webViewFlyer.getSettings().setAllowFileAccess(true);
+        webViewFlyer.getSettings().setAllowUniversalAccessFromFileURLs(true);
+        webViewFlyer.getSettings().setBuiltInZoomControls(true);
+        webViewFlyer.getSettings().setDisplayZoomControls(false);
+        webViewFlyer.getSettings().setLoadWithOverviewMode(true);
+        webViewFlyer.getSettings().setUseWideViewPort(true);
+
+        webViewFlyer.evaluateJavascript("PDFViewerApplication.pdfViewer.currentScaleValue = 'page-width';", null);
+
+        try {
+            File localFile = File.createTempFile("volantino", ".pdf");
+            pdfRef.getFile(localFile)
+                    .addOnSuccessListener(taskSnapshot -> {
+                        String pdfPath = "file://" + localFile.getAbsolutePath();
+                        String viewerUrl = "file:///android_asset/pdfjs/web/viewer.html?file=" + Uri.encode(pdfPath);
+                        webViewFlyer.loadUrl(viewerUrl);
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Errore download PDF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
+        } catch (IOException e) {
+            Toast.makeText(this, "Errore creazione file: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto
     private void showEditDialogUser(FirestoreItem item) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica elemento");
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        final EditText inputName = new EditText(this);
+        inputName.setText(item.name);
+        inputName.setHint("Nome prodotto");
+        layout.addView(inputName);
+
+        final EditText inputQuantity = new EditText(this);
+        inputQuantity.setText(String.valueOf(item.quantity));
+        inputQuantity.setHint("Quantità");
+        inputQuantity.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        layout.addView(inputQuantity);
+
+        builder.setView(layout);
+
+        builder.setPositiveButton("OK", (dialog, which) -> {
+            String newName = inputName.getText().toString().trim();
+            String quantityText = inputQuantity.getText().toString().trim();
+
+            if (!newName.isEmpty()) {
+                int newQuantity = 1;
+                if (!quantityText.isEmpty()) {
+                    try {
+                        newQuantity = Integer.parseInt(quantityText);
+                        if (newQuantity <= 0) newQuantity = 1;
+                    } catch (NumberFormatException ignored) {}
+                }
+                updateItemInFirestore(item, newName, newQuantity);
+            }
+        });
+
+        builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+
+
+    private void showEditListDialog(FirestoreList list) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Modifica nome lista");
         final EditText input = new EditText(this);
-        input.setText(item.name);
+        input.setText(list.name);
         builder.setView(input);
         builder.setPositiveButton("OK", (dialog, which) -> {
             String newName = input.getText().toString().trim();
             if (!newName.isEmpty()) {
-                updateItemInFirestore(item, newName);
+                updateListNameInFirestore(list.firestoreId, newName);
             }
         });
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
     }
 
+    private void updateListNameInFirestore(String listId, String newName) {
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(listId)
+                .update("name", newName)
+                .addOnSuccessListener(unused -> loadListsFromFirestore(null));
+    }
+
+    private void deleteListFromFirestore(String listId) {
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(listId)
+                .delete()
+                .addOnSuccessListener(unused -> {
+                    selectedListUid = null;
+                    userAdapter.setItems(new ArrayList<>());
+                    loadListsFromFirestore(null);
+                });
+    }
+
     //Metodo per ottenere le liste da Firestore
-    private void loadListsFromFirestore() {
+    private void loadListsFromFirestore(Runnable afterLoad) {
         firestore.collection("users").document(userUid).collection("lists")
                 .get()
                 .addOnSuccessListener(result -> {
@@ -140,9 +336,23 @@ public class UserListActivity extends AppCompatActivity {
                         spinnerAdapterUser.notifyDataSetChanged();
                     }
                     if (!localListsUser.isEmpty()) {
-                        spinnerLists.setSelection(0);
+                        if (selectedListUid == null) {
+                            spinnerLists.setSelection(0);
+                        } else {
+                            selectListInSpinner(selectedListUid);
+                        }
                     }
+                    if (afterLoad != null) afterLoad.run();
                 });
+    }
+
+    private void selectListInSpinner(String listId) {
+        for (int i = 0; i < localListsUser.size(); i++) {
+            if (localListsUser.get(i).firestoreId.equals(listId)) {
+                spinnerLists.setSelection(i);
+                break;
+            }
+        }
     }
 
     //Metodo per ottenere gli oggetti Item da Firestore
@@ -155,12 +365,16 @@ public class UserListActivity extends AppCompatActivity {
                     List<FirestoreItem> items = new ArrayList<>();
                     for (QueryDocumentSnapshot doc : snapshot) {
                         String name = doc.getString("name");
+                        double price = doc.contains("price") ? doc.getDouble("price") : 0.0;
+                        int quantity = doc.contains("quantity") ? doc.getLong("quantity").intValue() : 1;
                         String id = doc.getId();
-                        items.add(new FirestoreItem(id, name));
+                        items.add(new FirestoreItem(id, name, price, quantity));
                     }
                     userAdapter.setItems(items);
+                    updateTotalPrice();
                 });
     }
+
 
     //Metodo per creare una lista in Firestore
     private void createListInFirestore(String name) {
@@ -169,17 +383,42 @@ public class UserListActivity extends AppCompatActivity {
         firestore.collection("users").document(userUid)
                 .collection("lists")
                 .add(data)
-                .addOnSuccessListener(docRef -> loadListsFromFirestore());
+                .addOnSuccessListener(docRef -> {
+                    loadListsFromFirestore(() -> {
+                        // Dopo aver ricaricato le liste, seleziona la nuova lista
+                        selectedListUid = docRef.getId();
+                        // Imposta lo spinner sulla nuova lista
+                        selectListInSpinner(selectedListUid);
+                        // Carica subito gli item della nuova lista
+                        loadItemsFromFirestore(selectedListUid);
+                    });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Errore nella creazione lista: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     //Metodo per aggiungere un oggetto in Firestore
-    private void addItemToFirestore(String name) {
+    private void addItemToFirestore(String name, int quantity) {
         if (selectedListUid == null) {
             Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        String itemKey = name.toLowerCase(Locale.ROOT);
+        if (!itemPrices.containsKey(itemKey)) {
+            Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + name, Toast.LENGTH_SHORT).show();
+            return; // blocca l'aggiunta
+        }
+
+        double prezzo = itemPrices.get(itemKey);
+        double totalPrice = prezzo * quantity;
+
         Map<String, Object> item = new HashMap<>();
         item.put("name", name);
+        item.put("price", totalPrice);
+        item.put("quantity", quantity);
+
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
                 .collection("items")
@@ -187,13 +426,29 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(ref -> loadItemsFromFirestore(selectedListUid));
     }
 
+
+
     //Metodo per aggiornare un oggetto in Firestore
-    private void updateItemInFirestore(FirestoreItem item, String newName) {
+    private void updateItemInFirestore(FirestoreItem item, String newName, int newQuantity) {
         if (selectedListUid == null) return;
+
+        String itemKey = newName.toLowerCase(Locale.ROOT);
+        if (!itemPrices.containsKey(itemKey)) {
+            Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + newName, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double newPrice = itemPrices.get(itemKey);
+
+        Map<String, Object> updatedData = new HashMap<>();
+        updatedData.put("name", newName);
+        updatedData.put("price", newPrice);
+        updatedData.put("quantity", newQuantity);
+
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
                 .collection("items").document(item.firestoreId)
-                .update("name", newName)
+                .update(updatedData)
                 .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid));
     }
 
@@ -206,4 +461,50 @@ public class UserListActivity extends AppCompatActivity {
                 .delete()
                 .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid));
     }
+
+    private FirestoreList getListById(String id) {
+        for (FirestoreList list : localListsUser) {
+            if (list.firestoreId.equals(id)) {
+                return list;
+            }
+        }
+        return null;
+    }
+
+    private void updateTotalPrice() {
+        double total = 0.0;
+        for (FirestoreItem item : userAdapter.getItems()) {
+            total += item.price * item.quantity;
+        }
+        String formattedTotal = String.format(Locale.ROOT, "%.2f", total);
+        TextView textViewTotal = findViewById(R.id.textViewTotal);
+        textViewTotal.setText("Totale: € " + formattedTotal);
+    }
+
+    private void updateItemQuantity(FirestoreItem item) {
+        if (selectedListUid == null) return;
+
+        String itemKey = item.name.toLowerCase(Locale.ROOT);
+        if (!itemPrices.containsKey(itemKey)) {
+            Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + item.name, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double pricePerUnit = itemPrices.get(itemKey);
+        double totalPrice = pricePerUnit * item.quantity;
+
+        Map<String, Object> updatedData = new HashMap<>();
+        updatedData.put("quantity", item.quantity);
+        updatedData.put("price", totalPrice);
+
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(selectedListUid)
+                .collection("items").document(item.firestoreId)
+                .update(updatedData)
+                .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid))
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Errore aggiornamento quantità: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                );
+    }
+
 }

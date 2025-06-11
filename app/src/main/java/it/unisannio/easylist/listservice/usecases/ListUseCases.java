@@ -54,6 +54,10 @@ public class ListUseCases {
         listRepository.updateListName(listId, newName);
     }
 
+    public void updateQuantita(int itemId, int quantita) {
+        repository.updateQuantita(itemId, quantita);
+    }
+
     //Metodi per prendere tutte le liste
     public LiveData<List<ListEntity>> getAllLists() {
         return repository.getAllLists();
