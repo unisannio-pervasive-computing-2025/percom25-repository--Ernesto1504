@@ -52,5 +52,9 @@ public class ItemRepository {
     public void update(Item item, String newName) {
         AppDatabase.databaseWriteExecutor.execute(() -> itemDao.updateItemName(item.id, newName));
     }
+
+    public void updateQuantita(int itemId, int quantita) {
+        AppDatabase.databaseWriteExecutor.execute(() -> itemDao.updateQuantita(itemId, quantita));
+    }
 }
 

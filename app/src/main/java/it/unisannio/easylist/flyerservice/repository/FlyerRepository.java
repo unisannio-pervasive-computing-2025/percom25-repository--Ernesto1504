@@ -9,15 +9,15 @@ import com.google.firebase.storage.StorageReference;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FlyerRepository {
+import it.unisannio.easylist.common.FirebaseService;
 
-    private final FirebaseStorage storage;
+public class FlyerRepository {
     private final StorageReference flyersRef;
 
     public FlyerRepository() {
-        storage = FirebaseStorage.getInstance();
-        storage.useEmulator("10.0.2.2", 9199); // Firebase emulator
-        flyersRef = storage.getReference("flyers");
+        flyersRef = FirebaseService.getInstance()
+                .getStorage()
+                .getReference("flyers");
     }
 
     public LiveData<List<String>> getFlyerNames() {

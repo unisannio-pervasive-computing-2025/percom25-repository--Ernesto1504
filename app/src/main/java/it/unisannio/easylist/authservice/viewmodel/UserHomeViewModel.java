@@ -7,14 +7,15 @@ import androidx.lifecycle.ViewModel;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import it.unisannio.easylist.common.FirebaseService;
+
 public class UserHomeViewModel extends ViewModel {
 
     private FirebaseAuth mAuth;
     private MutableLiveData<FirebaseUser> currentUserLiveData = new MutableLiveData<>();
 
     public UserHomeViewModel() {
-        mAuth = FirebaseAuth.getInstance();
-        mAuth.useEmulator("10.0.2.2", 9099);
+        mAuth = FirebaseService.getInstance().getAuth();
         loadCurrentUser();
     }
 

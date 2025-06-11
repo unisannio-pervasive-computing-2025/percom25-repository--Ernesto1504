@@ -24,7 +24,9 @@ import java.net.URLEncoder;
 import java.util.*;
 import java.io.File;
 
+
 import it.unisannio.easylist.R;
+import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
 
@@ -60,15 +62,15 @@ public class UserListActivity extends AppCompatActivity {
             return;
         }
 
+        FirebaseService firebaseService = FirebaseService.getInstance();
         //Inizializzazione del ViewModel
-        firestore = FirebaseFirestore.getInstance();
-        firestore.useEmulator("10.0.2.2", 8182);
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
         firebaseAppCheck.installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance());
 
-        FirebaseStorage storage = FirebaseStorage.getInstance();
-        storage.useEmulator("10.0.2.2", 9199); // Assicurati che il tuo emulatore punti a localhost
+        firestore = firebaseService.getFirestore();
+
+        FirebaseStorage storage = firebaseService.getStorage();
 
         StorageReference prezziRef = storage.getReference("prices/prezzi_prodotti.json");
 

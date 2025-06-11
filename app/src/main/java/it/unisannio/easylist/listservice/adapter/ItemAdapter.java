@@ -23,6 +23,8 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
     public interface OnItemInteractionListener {
         void onEdit(Item item);
         void onDelete(Item item);
+        void onIncreaseQuantity(Item item);
+        void onDecreaseQuantity(Item item);
     }
 
     // Costruttore con parametri
@@ -39,14 +41,17 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
 
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
-        TextView textView;
-        Button buttonEdit, buttonDelete;
+        TextView textView, textViewQuantity;
+        Button buttonEdit, buttonDelete, buttonIncrease, buttonDecrease;
 
         public ItemViewHolder(View view) {
             super(view);
             textView = view.findViewById(R.id.textViewItem);
             buttonEdit = view.findViewById(R.id.buttonEdit);
             buttonDelete = view.findViewById(R.id.buttonDelete);
+            textViewQuantity = view.findViewById(R.id.textViewQuantity);
+            buttonIncrease = view.findViewById(R.id.buttonIncrease);
+            buttonDecrease = view.findViewById(R.id.buttonDecrease);
         }
     }
 
@@ -63,9 +68,13 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
     public void onBindViewHolder(@NonNull ItemAdapter.ItemViewHolder holder, int position) {
         Item item = itemList.get(position);
         holder.textView.setText(item.name);
+        holder.textViewQuantity.setText(String.valueOf(item.quantità));
 
         holder.buttonDelete.setOnClickListener(v -> listener.onDelete(item));
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));
+
+        holder.buttonIncrease.setOnClickListener(v -> listener.onIncreaseQuantity(item));
+        holder.buttonDecrease.setOnClickListener(v -> listener.onDecreaseQuantity(item));
     }
 
     // Metodo per ottenere il numero di oggetti Item

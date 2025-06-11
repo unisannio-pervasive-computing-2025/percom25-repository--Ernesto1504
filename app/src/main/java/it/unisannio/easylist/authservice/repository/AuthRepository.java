@@ -3,12 +3,13 @@ package it.unisannio.easylist.authservice.repository;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import it.unisannio.easylist.common.FirebaseService;
+
 public class AuthRepository {
     private FirebaseAuth mAuth;
 
     public AuthRepository() {
-        mAuth = FirebaseAuth.getInstance();
-        mAuth.useEmulator("10.0.2.2", 9099);
+        mAuth = FirebaseService.getInstance().getAuth();
     }
 
     public void login(String email, String password, AuthCallback callback) {

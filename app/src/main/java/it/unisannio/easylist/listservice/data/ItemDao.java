@@ -27,4 +27,7 @@ public interface ItemDao {
     //Metodi per aggiornare gli oggetti Item
     @Query("UPDATE items SET name = :newName WHERE id = :itemId")
     void updateItemName(int itemId, String newName);
+
+    @Query("UPDATE items SET quantità = :quantita WHERE id = :itemId")
+    void updateQuantita(int itemId, int quantita);
 }

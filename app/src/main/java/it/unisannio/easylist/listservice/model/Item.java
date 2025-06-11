@@ -24,8 +24,11 @@ public class Item {
 
     public int listId;
 
-    public Item(String name, int listId) {
+    public int quantità;
+
+    public Item(String name, int listId, int quantità) {
         this.name = name;
         this.listId = listId;
+        this.quantità = quantità;
     }
 }

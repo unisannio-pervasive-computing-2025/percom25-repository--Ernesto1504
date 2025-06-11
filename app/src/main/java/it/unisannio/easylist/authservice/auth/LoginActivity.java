@@ -7,10 +7,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.firebase.auth.FirebaseUser;
-
 import it.unisannio.easylist.R;
-import it.unisannio.easylist.authservice.ui.UserHomeActivity;
 import it.unisannio.easylist.authservice.viewmodel.AuthViewModel;
 import it.unisannio.easylist.authservice.viewmodel.UserHomeViewModel;
 import it.unisannio.easylist.flyerservice.ui.FlyerListActivity;

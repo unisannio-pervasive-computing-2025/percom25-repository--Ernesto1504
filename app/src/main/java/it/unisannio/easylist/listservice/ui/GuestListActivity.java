@@ -61,6 +61,20 @@ public class GuestListActivity extends AppCompatActivity {
             public void onDelete(Item item) {
                 listViewModel.delete(item);
             }
+
+            @Override
+            public void onIncreaseQuantity(Item item) {
+                int newQuantity = item.quantità + 1;
+                listViewModel.updateQuantita(item.id, newQuantity);
+            }
+
+            @Override
+            public void onDecreaseQuantity(Item item) {
+                if (item.quantità > 0) {
+                    int newQuantity = item.quantità - 1;
+                    listViewModel.updateQuantita(item.id, newQuantity);
+                }
+            }
         });
         recyclerView.setAdapter(guestAdapter);
 
@@ -114,7 +128,7 @@ public class GuestListActivity extends AppCompatActivity {
             String itemName = editTextItem.getText().toString().trim();
             if (!itemName.isEmpty()) {
                 if (selectedListId != -1) {
-                    listViewModel.insert(new Item(itemName, selectedListId));
+                    listViewModel.insert(new Item(itemName, selectedListId, 0));
                 } else {
                     Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
                 }
