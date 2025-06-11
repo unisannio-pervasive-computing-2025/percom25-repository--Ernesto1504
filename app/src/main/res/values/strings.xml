@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">EasyList</string>
+    <string name="new_list_hint">Titolo nuova lista</string>
+    <string name="save_button_text">Salva</string>
+    <string name="back_button_text">Indietro</string>
 </resources>

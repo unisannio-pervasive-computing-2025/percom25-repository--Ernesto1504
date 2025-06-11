@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/list_name_textview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="List Name"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:paddingLeft="15dp"
+        android:background="@color/green"
+        android:textSize="40dp"/>
+
+
+    <EditText
+        android:id="@+id/editTextItem"
+        android:layout_width="250dp"
+        android:layout_height="48dp"
+        android:layout_alignParentLeft="true"
+        android:layout_below="@+id/list_name_textview"
+        android:layout_marginStart="16dp"
+        android:layout_marginLeft="9dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginRight="17dp"
+        android:layout_marginBottom="16dp"
+        android:layout_toLeftOf="@+id/buttonAdd"
+        android:hint="Aggiungi un elemento" />
+
+    <ImageButton
+        android:id="@+id/buttonAdd"
+        android:layout_width="80dp"
+        android:layout_height="48dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignTop="@+id/editTextItem"
+        android:layout_below="@+id/list_name_textview"
+        android:layout_marginEnd="15dp"
+        android:backgroundTint="@color/green"
+        android:src="@drawable/ic_add"
+        android:text="Aggiungi" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        tools:listitem="@layout/item_row"
+        android:id="@+id/recyclerViewItems"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/editTextItem"
+        android:layout_margin="10dp"/>
+
+
+</RelativeLayout>
