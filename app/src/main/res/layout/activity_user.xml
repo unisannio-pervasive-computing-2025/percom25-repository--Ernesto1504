@@ -6,72 +6,97 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <EditText
-        android:id="@+id/editTextListName"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:hint="Nome della lista"
-        android:inputType="text" />
-
-    <Button
-        android:id="@+id/buttonCreateList"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Crea Lista" />
-
-    <Button
-        android:id="@+id/buttonRenameList"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Rinomina Lista" />
-
-    <Button
-        android:id="@+id/buttonDeleteList"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Elimina Lista" />
-
-    <Spinner
-        android:id="@+id/spinnerLists"
-        android:layout_width="match_parent"
-        android:layout_height="48dp" />
-
-    <EditText
-        android:id="@+id/editTextItem"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:hint="Aggiungi un elemento"/>
-
-    <Button
-        android:id="@+id/buttonAdd"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Aggiungi"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewItems"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
-
-    <ImageView
-        android:id="@+id/imageViewFlyer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scaleType="fitCenter"
-        android:visibility="gone"/>
-
-
-    <!--<Button
-        android:id="@+id/buttonShowFlyer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Mostra Volantino" />-->
-
     <WebView
         android:id="@+id/webViewFlyer"
         android:layout_width="match_parent"
         android:layout_height="400dp"
+        android:overScrollMode="always"
         android:visibility="gone" />
 
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+        <EditText
+            android:id="@+id/editTextListName"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="Nome della lista"
+            android:inputType="textCapWords" />
+
+        <Button
+            android:id="@+id/buttonCreateList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Crea Lista" />
+
+        <Button
+            android:id="@+id/buttonRenameList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Rinomina Lista" />
+
+        <Button
+            android:id="@+id/buttonDeleteList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Elimina Lista" />
+
+        <Spinner
+            android:id="@+id/spinnerLists"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <EditText
+            android:id="@+id/editTextItem"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="Aggiungi un elemento"/>
+
+        <Button
+            android:id="@+id/buttonAdd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Aggiungi"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewItems"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:id="@+id/textViewTotal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Totale: € 0.00"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="end"
+            android:layout_marginTop="16dp"/>
+
+        <ImageView
+            android:id="@+id/imageViewFlyer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scaleType="fitCenter"
+            android:visibility="gone"/>
+
+
+        <!--<Button
+            android:id="@+id/buttonShowFlyer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mostra Volantino" />-->
+
+
+
+
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

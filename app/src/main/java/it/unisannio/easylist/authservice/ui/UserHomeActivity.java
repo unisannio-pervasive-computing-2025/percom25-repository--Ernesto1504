@@ -28,7 +28,6 @@ public class UserHomeActivity extends AppCompatActivity {
                 proceedToList(user.getUid());
             } else {
                 Toast.makeText(this, "Utente non autenticato", Toast.LENGTH_SHORT).show();
-                finish();
             }
         });
     }
@@ -38,6 +37,5 @@ public class UserHomeActivity extends AppCompatActivity {
         Intent intent = new Intent(this, FlyerListActivity.class);
         intent.putExtra("user_uid", userUid);
         startActivity(intent);
-        finish();
     }
 }

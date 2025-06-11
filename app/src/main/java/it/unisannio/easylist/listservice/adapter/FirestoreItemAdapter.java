@@ -38,6 +38,10 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         notifyDataSetChanged();
     }
 
+    public List<FirestoreItem> getItems() {
+        return itemList;
+    }
+
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView textView, textViewPrice;
@@ -65,7 +69,9 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
     public void onBindViewHolder(@NonNull FirestoreItemAdapter.ItemViewHolder holder, int position) {
         FirestoreItem item = itemList.get(position);
         holder.textView.setText(item.name);
-        holder.textViewPrice.setText("€" + item.price);
+        double price = item.price;
+        String formattedPrice = String.format("%.2f", price);
+        holder.textViewPrice.setText("€" + formattedPrice);
 
         holder.buttonDelete.setOnClickListener(v -> listener.onDelete(item));
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));

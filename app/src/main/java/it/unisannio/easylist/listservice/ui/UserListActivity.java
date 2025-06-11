@@ -141,8 +141,6 @@ public class UserListActivity extends AppCompatActivity {
         if (selectedFlyer != null && !selectedFlyer.isEmpty()) {
             if (selectedFlyer.endsWith(".pdf")) {
                 mostraVolantinoPDF(selectedFlyer);
-            } else if (selectedFlyer.endsWith(".png") || selectedFlyer.endsWith(".jpg")) {
-                mostraVolantinoPNG(selectedFlyer);
             } else {
                 Toast.makeText(this, "Formato volantino non supportato: " + selectedFlyer, Toast.LENGTH_SHORT).show();
             }
@@ -195,24 +193,6 @@ public class UserListActivity extends AppCompatActivity {
 
     }
 
-    private void mostraVolantinoPNG(String fileName) {
-        FirebaseStorage storage = FirebaseStorage.getInstance();
-        storage.useEmulator("10.0.2.2", 9199); // Porta dello storage emulator
-
-        StorageReference imageRef = storage.getReference("flyers/" + fileName);
-
-        ImageView flyerView = findViewById(R.id.imageViewFlyer);
-        flyerView.setVisibility(View.VISIBLE);
-
-        imageRef.getDownloadUrl().addOnSuccessListener(uri -> {
-            Glide.with(this)
-                    .load(uri)
-                    .into(flyerView);
-        }).addOnFailureListener(e -> {
-            Toast.makeText(this, "Errore caricamento volantino: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        });
-    }
-
     private void mostraVolantinoPDF(String fileName) {
         FirebaseStorage storage = FirebaseStorage.getInstance();
         storage.useEmulator("10.0.2.2", 9199); // Solo se usi l'emulatore
@@ -228,6 +208,10 @@ public class UserListActivity extends AppCompatActivity {
         webViewFlyer.getSettings().setAllowUniversalAccessFromFileURLs(true);
         webViewFlyer.getSettings().setBuiltInZoomControls(true);
         webViewFlyer.getSettings().setDisplayZoomControls(false);
+        webViewFlyer.getSettings().setLoadWithOverviewMode(true);
+        webViewFlyer.getSettings().setUseWideViewPort(true);
+
+        webViewFlyer.evaluateJavascript("PDFViewerApplication.pdfViewer.currentScaleValue = 'page-width';", null);
 
         try {
             File localFile = File.createTempFile("volantino", ".pdf");
@@ -349,6 +333,7 @@ public class UserListActivity extends AppCompatActivity {
                         items.add(new FirestoreItem(id, name, price));
                     }
                     userAdapter.setItems(items);
+                    updateTotalPrice(); // Aggiorna il prezzo totale dopo aver caricato gli item
                 });
     }
 
@@ -440,5 +425,15 @@ public class UserListActivity extends AppCompatActivity {
             }
         }
         return null;
+    }
+
+    private void updateTotalPrice() {
+        double total = 0.0;
+        for (FirestoreItem item : userAdapter.getItems()) {
+            total += item.price;
+        }
+        String formattedTotal = String.format(Locale.ROOT, "%.2f", total);
+        TextView textViewTotal = findViewById(R.id.textViewTotal); // Assicurati che esista nel layout
+        textViewTotal.setText("Totale: € " + formattedTotal);
     }
 }

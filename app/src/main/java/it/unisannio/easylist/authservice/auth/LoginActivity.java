@@ -12,11 +12,15 @@ import com.google.firebase.auth.FirebaseUser;
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.authservice.ui.UserHomeActivity;
 import it.unisannio.easylist.authservice.viewmodel.AuthViewModel;
+import it.unisannio.easylist.authservice.viewmodel.UserHomeViewModel;
+import it.unisannio.easylist.flyerservice.ui.FlyerListActivity;
 import it.unisannio.easylist.listservice.ui.GuestListActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
     private AuthViewModel authViewModel;
+
+    private UserHomeViewModel userHomeViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,11 +29,15 @@ public class LoginActivity extends AppCompatActivity {
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
+        userHomeViewModel = new ViewModelProvider(this).get(UserHomeViewModel.class);
+
         // Observers
         authViewModel.getUser().observe(this, user -> {
             if (user != null) {
                 // Login successful
-                startActivity(new Intent(this, UserHomeActivity.class));
+                Intent intent = new Intent(this, FlyerListActivity.class);
+                intent.putExtra("user_uid", user.getUid());
+                startActivity(intent);
                 finish();
             }
         });
