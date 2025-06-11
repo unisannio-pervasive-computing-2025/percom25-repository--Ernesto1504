@@ -45,6 +45,7 @@ public class UserListActivity extends AppCompatActivity {
     private Spinner spinnerLists;
     private EditText editTextItem;
     private EditText editTextListName;
+    private EditText editTextQuantity;
 
     private List<FirestoreList> localListsUser = new ArrayList<>();
     private ArrayAdapter<FirestoreList> spinnerAdapterUser;
@@ -99,6 +100,7 @@ public class UserListActivity extends AppCompatActivity {
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
+        editTextQuantity = findViewById(R.id.editTextQuantity); // Aggiunto per la quantità
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
         Button buttonRenameList = findViewById(R.id.buttonRenameList);
@@ -119,6 +121,9 @@ public class UserListActivity extends AppCompatActivity {
             public void onDelete(FirestoreItem item) {
                 deleteItemFromFirestore(item);
             }
+
+            @Override
+            public void onQuantityChanged(FirestoreItem item) { updateItemQuantity(item); }
         });
         recyclerView.setAdapter(userAdapter);
 
@@ -160,11 +165,17 @@ public class UserListActivity extends AppCompatActivity {
 
         buttonAdd.setOnClickListener(v -> {
             String itemName = editTextItem.getText().toString().trim();
-            if (!itemName.isEmpty()) {
-                addItemToFirestore(itemName);
-                editTextItem.setText("");
+            String quantityText = editTextQuantity.getText().toString().trim();
+            if (itemName.isEmpty() || quantityText.isEmpty()) {
+                Toast.makeText(this, "Inserisci nome e quantità", Toast.LENGTH_SHORT).show();
+                return;
             }
+            int quantity = Integer.parseInt(quantityText);
+            addItemToFirestore(itemName, quantity);
+            editTextItem.setText("");
+            editTextQuantity.setText("");
         });
+
 
         buttonRenameList.setOnClickListener(v -> {
             if (selectedListUid != null) {
@@ -197,7 +208,6 @@ public class UserListActivity extends AppCompatActivity {
 
     private void mostraVolantinoPDF(String fileName) {
         FirebaseStorage storage = FirebaseStorage.getInstance();
-        storage.useEmulator("10.0.2.2", 9199); // Solo se usi l'emulatore
 
         StorageReference pdfRef = storage.getReference("flyers/" + fileName);
 
@@ -235,18 +245,43 @@ public class UserListActivity extends AppCompatActivity {
     private void showEditDialogUser(FirestoreItem item) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica elemento");
-        final EditText input = new EditText(this);
-        input.setText(item.name);
-        builder.setView(input);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        final EditText inputName = new EditText(this);
+        inputName.setText(item.name);
+        inputName.setHint("Nome prodotto");
+        layout.addView(inputName);
+
+        final EditText inputQuantity = new EditText(this);
+        inputQuantity.setText(String.valueOf(item.quantity));
+        inputQuantity.setHint("Quantità");
+        inputQuantity.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        layout.addView(inputQuantity);
+
+        builder.setView(layout);
+
         builder.setPositiveButton("OK", (dialog, which) -> {
-            String newName = input.getText().toString().trim();
+            String newName = inputName.getText().toString().trim();
+            String quantityText = inputQuantity.getText().toString().trim();
+
             if (!newName.isEmpty()) {
-                updateItemInFirestore(item, newName);
+                int newQuantity = 1;
+                if (!quantityText.isEmpty()) {
+                    try {
+                        newQuantity = Integer.parseInt(quantityText);
+                        if (newQuantity <= 0) newQuantity = 1;
+                    } catch (NumberFormatException ignored) {}
+                }
+                updateItemInFirestore(item, newName, newQuantity);
             }
         });
+
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
     }
+
 
     private void showEditListDialog(FirestoreList list) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -331,13 +366,15 @@ public class UserListActivity extends AppCompatActivity {
                     for (QueryDocumentSnapshot doc : snapshot) {
                         String name = doc.getString("name");
                         double price = doc.contains("price") ? doc.getDouble("price") : 0.0;
+                        int quantity = doc.contains("quantity") ? doc.getLong("quantity").intValue() : 1;
                         String id = doc.getId();
-                        items.add(new FirestoreItem(id, name, price));
+                        items.add(new FirestoreItem(id, name, price, quantity));
                     }
                     userAdapter.setItems(items);
-                    updateTotalPrice(); // Aggiorna il prezzo totale dopo aver caricato gli item
+                    updateTotalPrice();
                 });
     }
+
 
     //Metodo per creare una lista in Firestore
     private void createListInFirestore(String name) {
@@ -362,7 +399,7 @@ public class UserListActivity extends AppCompatActivity {
     }
 
     //Metodo per aggiungere un oggetto in Firestore
-    private void addItemToFirestore(String name) {
+    private void addItemToFirestore(String name, int quantity) {
         if (selectedListUid == null) {
             Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
             return;
@@ -375,10 +412,12 @@ public class UserListActivity extends AppCompatActivity {
         }
 
         double prezzo = itemPrices.get(itemKey);
+        double totalPrice = prezzo * quantity;
 
         Map<String, Object> item = new HashMap<>();
         item.put("name", name);
-        item.put("price", prezzo);
+        item.put("price", totalPrice);
+        item.put("quantity", quantity);
 
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
@@ -387,14 +426,16 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(ref -> loadItemsFromFirestore(selectedListUid));
     }
 
+
+
     //Metodo per aggiornare un oggetto in Firestore
-    private void updateItemInFirestore(FirestoreItem item, String newName) {
+    private void updateItemInFirestore(FirestoreItem item, String newName, int newQuantity) {
         if (selectedListUid == null) return;
 
         String itemKey = newName.toLowerCase(Locale.ROOT);
         if (!itemPrices.containsKey(itemKey)) {
             Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + newName, Toast.LENGTH_SHORT).show();
-            return; // blocca la modifica
+            return;
         }
 
         double newPrice = itemPrices.get(itemKey);
@@ -402,6 +443,7 @@ public class UserListActivity extends AppCompatActivity {
         Map<String, Object> updatedData = new HashMap<>();
         updatedData.put("name", newName);
         updatedData.put("price", newPrice);
+        updatedData.put("quantity", newQuantity);
 
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
@@ -432,10 +474,37 @@ public class UserListActivity extends AppCompatActivity {
     private void updateTotalPrice() {
         double total = 0.0;
         for (FirestoreItem item : userAdapter.getItems()) {
-            total += item.price;
+            total += item.price * item.quantity;
         }
         String formattedTotal = String.format(Locale.ROOT, "%.2f", total);
-        TextView textViewTotal = findViewById(R.id.textViewTotal); // Assicurati che esista nel layout
+        TextView textViewTotal = findViewById(R.id.textViewTotal);
         textViewTotal.setText("Totale: € " + formattedTotal);
     }
+
+    private void updateItemQuantity(FirestoreItem item) {
+        if (selectedListUid == null) return;
+
+        String itemKey = item.name.toLowerCase(Locale.ROOT);
+        if (!itemPrices.containsKey(itemKey)) {
+            Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + item.name, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double pricePerUnit = itemPrices.get(itemKey);
+        double totalPrice = pricePerUnit * item.quantity;
+
+        Map<String, Object> updatedData = new HashMap<>();
+        updatedData.put("quantity", item.quantity);
+        updatedData.put("price", totalPrice);
+
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(selectedListUid)
+                .collection("items").document(item.firestoreId)
+                .update(updatedData)
+                .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid))
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Errore aggiornamento quantità: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                );
+    }
+
 }

@@ -26,7 +26,7 @@ public class GuestListActivity extends AppCompatActivity {
     private Spinner spinnerLists; //Spinner per selezionare le liste
     private EditText editTextItem; //EditText per inserire gli oggetti Item
     private EditText editTextListName; //EditText per inserire i nomi delle liste
-
+    private EditText editTextQuantity; //EditText per inserire le quantità degli oggetti Item
     private List<ListEntity> localListsGuest = new ArrayList<>(); //Lista delle liste
     private ArrayAdapter<ListEntity> spinnerAdapterGuest; //Adapter per il spinner delle liste
 
@@ -43,6 +43,7 @@ public class GuestListActivity extends AppCompatActivity {
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
+        editTextQuantity = findViewById(R.id.editTextQuantity);
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
         Button buttonRenameList = findViewById(R.id.buttonRenameList);
@@ -74,6 +75,11 @@ public class GuestListActivity extends AppCompatActivity {
                     int newQuantity = item.quantità - 1;
                     listViewModel.updateQuantita(item.id, newQuantity);
                 }
+            }
+
+            @Override
+            public void onQuantityChanged(Item item) {
+
             }
         });
         recyclerView.setAdapter(guestAdapter);
@@ -126,13 +132,22 @@ public class GuestListActivity extends AppCompatActivity {
         //Inizializzazione del pulsante per aggiungere un oggetto
         buttonAdd.setOnClickListener(v -> {
             String itemName = editTextItem.getText().toString().trim();
+            String quantityText = editTextQuantity.getText().toString().trim();
+
             if (!itemName.isEmpty()) {
                 if (selectedListId != -1) {
-                    listViewModel.insert(new Item(itemName, selectedListId, 0));
+                    int quantity = 0;
+                    try {
+                        quantity = Integer.parseInt(quantityText);
+                    } catch (NumberFormatException e) {
+                        // Default to 0 se la quantità non è valida
+                    }
+                    listViewModel.insert(new Item(itemName, selectedListId, quantity));
                 } else {
                     Toast.makeText(this, "Seleziona una lista", Toast.LENGTH_SHORT).show();
                 }
                 editTextItem.setText("");
+                editTextQuantity.setText("");
             }
         });
 
@@ -162,15 +177,36 @@ public class GuestListActivity extends AppCompatActivity {
     private void showEditDialogGuest(Item item) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica elemento");
-        final EditText input = new EditText(this);
-        input.setText(item.name);
-        builder.setView(input);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        final EditText inputName = new EditText(this);
+        inputName.setText(item.name);
+        layout.addView(inputName);
+
+        final EditText inputQuantity = new EditText(this);
+        inputQuantity.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        inputQuantity.setHint("Quantità");
+        inputQuantity.setText(String.valueOf(item.quantità));
+        layout.addView(inputQuantity);
+
+        builder.setView(layout);
+
         builder.setPositiveButton("OK", (dialog, which) -> {
-            String newName = input.getText().toString().trim();
+            String newName = inputName.getText().toString().trim();
+            int newQuantity = 1;
+            try {
+                newQuantity = Integer.parseInt(inputQuantity.getText().toString().trim());
+            } catch (NumberFormatException e) {
+                // Mantieni 0 se input non valido
+            }
             if (!newName.isEmpty()) {
                 listViewModel.update(item, newName);
+                listViewModel.updateQuantita(item.id, newQuantity);
             }
         });
+
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
     }
