@@ -131,7 +131,7 @@ public class GuestListActivity extends AppCompatActivity {
 
             if (!itemName.isEmpty()) {
                 if (selectedListId != -1) {
-                    int quantity = 0;
+                    int quantity = 1;
                     try {
                         quantity = Integer.parseInt(quantityText);
                     } catch (NumberFormatException e) {

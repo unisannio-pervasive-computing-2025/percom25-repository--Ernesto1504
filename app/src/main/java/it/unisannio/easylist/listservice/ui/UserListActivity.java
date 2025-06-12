@@ -506,5 +506,4 @@ public class UserListActivity extends AppCompatActivity {
                         Toast.makeText(this, "Errore aggiornamento quantità: " + e.getMessage(), Toast.LENGTH_SHORT).show()
                 );
     }
-
 }

@@ -12,8 +12,6 @@
         android:layout_height="wrap_content"
         android:text="Nome elemento"
         android:textSize="18sp"
-        android:maxLines="1"
-        android:ellipsize="end"
         android:paddingBottom="8dp"/>
 
     <!-- Quantità -->
