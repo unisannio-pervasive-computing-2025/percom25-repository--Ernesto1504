@@ -42,7 +42,7 @@ public class FlyerListActivity extends AppCompatActivity {
 
         listViewFlyers.setOnItemClickListener((parent, view, position, id) -> {
             String selectedFlyer = flyerNames.get(position);
-            Intent intent = new Intent(FlyerListActivity.this, UserListActivity.class);
+            Intent intent = new Intent(FlyerListActivity.this, FlyerProductsActivity.class);
             intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
             intent.putExtra("selected_flyer", selectedFlyer);
             startActivity(intent);

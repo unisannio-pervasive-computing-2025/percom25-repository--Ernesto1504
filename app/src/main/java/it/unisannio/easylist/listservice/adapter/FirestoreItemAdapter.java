@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -14,13 +15,18 @@ import it.unisannio.easylist.listservice.model.FirestoreItem;
 import it.unisannio.easylist.R;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 //Classe per gestire gli oggetti Item di firebase
 public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdapter.ItemViewHolder> {
 
     private List<FirestoreItem> itemList = new ArrayList<>();
     private final OnItemInteractionListener listener; //Interfaccia per gestire le azioni dell'utente
+
+    private final Map<String, Integer> itemMaxQuantities = new HashMap<>();
 
     public interface OnItemInteractionListener {
         void onEdit(FirestoreItem item);
@@ -61,6 +67,11 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         }
     }
 
+    public void setItemMaxQuantities(Map<String, Integer> maxQuantities) {
+        this.itemMaxQuantities.clear();
+        this.itemMaxQuantities.putAll(maxQuantities);
+    }
+
     // Metodi della classe base Adapter
     @NonNull
     @Override
@@ -84,6 +95,11 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
         holder.buttonEdit.setOnClickListener(v -> listener.onEdit(item));
 
         holder.buttonIncrease.setOnClickListener(v -> {
+            String itemKey = item.name.toLowerCase(Locale.ROOT);
+            int maxQuantity = itemMaxQuantities.getOrDefault(itemKey, Integer.MAX_VALUE);
+            if (item.quantity >= maxQuantity) {
+                return;
+            }
             item.quantity++;
             notifyItemChanged(position);
             listener.onQuantityChanged(item);
