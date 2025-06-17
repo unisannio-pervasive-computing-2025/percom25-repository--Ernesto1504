@@ -3,7 +3,6 @@ package it.unisannio.easylist.listservice.ui;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -23,7 +22,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 
 public class ShowItemsActivity extends AppCompatActivity {
@@ -49,6 +47,7 @@ public class ShowItemsActivity extends AppCompatActivity {
 
         TextView listNameText = findViewById(R.id.list_name_textview);
         EditText itemToAdd = findViewById(R.id.editTextItem);
+        EditText quantityToAdd = findViewById(R.id.editTextQuantity);
         ImageButton addItemButton = findViewById(R.id.buttonAdd);
         RecyclerView itemRecyclerView = findViewById(R.id.recyclerViewItems);
         itemRecyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -74,7 +73,7 @@ public class ShowItemsActivity extends AppCompatActivity {
 
             @Override
             public void onDecreaseQuantity(Item item) {
-                if (item.quantità > 0) {
+                if (item.quantità > 1) {
                     int newQuantity = item.quantità - 1;
                     listViewModel.updateQuantita(item.id, newQuantity);
                 }
@@ -89,9 +88,11 @@ public class ShowItemsActivity extends AppCompatActivity {
         addItemButton.setOnClickListener((View view) -> {
             String itemName = itemToAdd.getText().toString();
             if(!itemName.strip().equals("")){
-                listViewModel.insert(new Item(itemName, currentListId, 1));
+                String quantity = quantityToAdd.getText().toString().strip();
+                listViewModel.insert(new Item(itemName, currentListId, quantity.equals("") || quantity.equals("0") ? 1 : Integer.parseInt(quantity)));
             }
             itemToAdd.setText("");
+            quantityToAdd.setText("");
         });
 
     }
@@ -102,18 +103,40 @@ public class ShowItemsActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    //Metodo per mostrare il dialog di modifica dell'oggetto
     private void showEditDialogGuest(Item item) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica elemento");
-        final EditText input = new EditText(this);
-        input.setText(item.name);
-        builder.setView(input);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        final EditText inputName = new EditText(this);
+        inputName.setText(item.name);
+        layout.addView(inputName);
+
+        final EditText inputQuantity = new EditText(this);
+        inputQuantity.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        inputQuantity.setHint("Quantità");
+        inputQuantity.setText(String.valueOf(item.quantità));
+        layout.addView(inputQuantity);
+
+        builder.setView(layout);
+
         builder.setPositiveButton("OK", (dialog, which) -> {
-            String newName = input.getText().toString().trim();
+            String newName = inputName.getText().toString().trim();
+            int newQuantity = 1;
+            try {
+                newQuantity = Integer.parseInt(inputQuantity.getText().toString().trim());
+            } catch (NumberFormatException e) {
+                // Mantieni 0 se input non valido
+            }
             if (!newName.isEmpty()) {
                 listViewModel.update(item, newName);
+                listViewModel.updateQuantita(item.id, newQuantity);
             }
         });
+
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
     }

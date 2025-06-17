@@ -44,8 +44,8 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
     // Classe interna per gestire gli oggetti Item
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView textView, textViewQuantity;
-        Button buttonEdit, buttonDelete, buttonIncrease, buttonDecrease;
-
+        Button buttonIncrease, buttonDecrease;
+        ImageButton buttonEdit, buttonDelete;
         public ItemViewHolder(View view) {
             super(view);
             textView = view.findViewById(R.id.textViewItem);
