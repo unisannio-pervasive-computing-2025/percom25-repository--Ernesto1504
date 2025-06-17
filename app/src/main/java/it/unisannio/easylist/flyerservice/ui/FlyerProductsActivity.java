@@ -139,17 +139,7 @@ public class FlyerProductsActivity extends AppCompatActivity {
                         String flyerListName = selectedFlyer.replace(".pdf", ""); // Rimuovi l'estensione .pdf per il nome della lista
                         // Aggiungi direttamente alla lista Firestore
                         addProductToUserList(flyerListName, userUid, productName, 1, price);
-
-                        /*
-                        Intent intent = new Intent(FlyerProductsActivity.this, UserListActivity.class);
-                        intent.putExtra("user_uid", userUid);
-                        intent.putExtra("selected_flyer", selectedFlyer);
-                        intent.putExtra("selected_list_name", flyerListName);
-                        intent.putExtra("product_name", productName);
-                        intent.putExtra("product_price", price);
-                        intent.putExtra("product_quantity", quantity);
-                        startActivity(intent);
-                        */
+                        Toast.makeText(FlyerProductsActivity.this, "Prodotto aggiunto alla lista: " + productName, Toast.LENGTH_SHORT).show();
                     }
                 });
 
