@@ -28,28 +28,45 @@
         android:layout_marginTop="20dp"
         android:layout_marginEnd="10dp"
         android:layout_marginRight="17dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="5dp"
         android:layout_toLeftOf="@+id/buttonAdd"
         android:hint="Aggiungi un elemento" />
+
+    <EditText
+        android:id="@+id/editTextQuantity"
+        android:layout_width="250dp"
+        android:layout_height="48dp"
+        android:layout_alignParentLeft="true"
+        android:layout_below="@+id/editTextItem"
+        android:layout_marginStart="16dp"
+        android:layout_marginLeft="9dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginRight="17dp"
+        android:layout_marginBottom="16dp"
+        android:layout_toLeftOf="@+id/buttonAdd"
+        android:inputType="number"
+        android:hint="Aggiungi quantità" />
 
     <ImageButton
         android:id="@+id/buttonAdd"
         android:layout_width="80dp"
-        android:layout_height="48dp"
+        android:layout_height="80dp"
         android:layout_alignParentEnd="true"
         android:layout_alignTop="@+id/editTextItem"
         android:layout_below="@+id/list_name_textview"
         android:layout_marginEnd="15dp"
+        android:layout_marginTop="12dp"
         android:backgroundTint="@color/green"
         android:src="@drawable/ic_add"
         android:text="Aggiungi" />
 
     <androidx.recyclerview.widget.RecyclerView
-        tools:listitem="@layout/item_row"
+        tools:listitem="@layout/item_row_guest"
         android:id="@+id/recyclerViewItems"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/editTextItem"
+        android:layout_below="@+id/editTextQuantity"
         android:layout_margin="10dp"/>
 
 

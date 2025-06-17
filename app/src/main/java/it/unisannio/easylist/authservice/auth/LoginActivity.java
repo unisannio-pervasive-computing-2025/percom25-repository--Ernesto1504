@@ -12,6 +12,7 @@ import it.unisannio.easylist.authservice.viewmodel.AuthViewModel;
 import it.unisannio.easylist.authservice.viewmodel.UserHomeViewModel;
 import it.unisannio.easylist.flyerservice.ui.FlyerListActivity;
 import it.unisannio.easylist.listservice.ui.GuestListActivity;
+import it.unisannio.easylist.listservice.ui.ShowGuestListsActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -62,7 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.guest_button).setOnClickListener(v ->
-                startActivity(new Intent(this, GuestListActivity.class)));
+                startActivity(new Intent(this, ShowGuestListsActivity.class)));
 
         findViewById(R.id.register_button).setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));

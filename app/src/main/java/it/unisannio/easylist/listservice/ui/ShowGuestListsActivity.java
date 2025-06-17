@@ -45,7 +45,7 @@ public class ShowGuestListsActivity extends AppCompatActivity {
             @Override
             public void onListClick(ListEntity list) {
                 Intent toItemsActivity = new Intent(getApplicationContext(), ShowItemsActivity.class);
-                toItemsActivity.putExtra(AddOrModifyListActivity.EXTRA_ID, -1);
+                toItemsActivity.putExtra(AddOrModifyListActivity.EXTRA_ID, list.id);
                 toItemsActivity.putExtra(AddOrModifyListActivity.EXTRA_NAME, list.name);
                 startActivity(toItemsActivity);
             }
