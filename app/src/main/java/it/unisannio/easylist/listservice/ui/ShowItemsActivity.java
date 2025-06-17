@@ -64,6 +64,7 @@ public class ShowItemsActivity extends AppCompatActivity {
             public void onDelete(Item item) {
                 listViewModel.delete(item);
             }
+
             @Override
             public void onIncreaseQuantity(Item item) {
                 int newQuantity = item.quantità + 1;
@@ -83,8 +84,6 @@ public class ShowItemsActivity extends AppCompatActivity {
         itemRecyclerView.setAdapter(itemAdapter);
 
         listViewModel.getItemsForList(currentListId).observe(this, items -> itemAdapter.setItems(items));
-
-
 
         addItemButton.setOnClickListener((View view) -> {
             String itemName = itemToAdd.getText().toString();
