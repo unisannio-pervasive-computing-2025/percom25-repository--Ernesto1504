@@ -53,11 +53,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp" />
 
+            <!--
             <EditText
                 android:id="@+id/editTextItem"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:hint="Aggiungi un elemento" />
+                android:hint="Aggiungi un elemento" />-->
+
+            <AutoCompleteTextView
+                android:id="@+id/autoCompleteProdotti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Inserisci prodotto" />
 
             <EditText
                 android:id="@+id/editTextQuantity"

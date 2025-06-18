@@ -96,10 +96,6 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
 
         holder.buttonIncrease.setOnClickListener(v -> {
             String itemKey = item.name.toLowerCase(Locale.ROOT);
-            int maxQuantity = itemMaxQuantities.getOrDefault(itemKey, Integer.MAX_VALUE);
-            if (item.quantity >= maxQuantity) {
-                return;
-            }
             item.quantity++;
             notifyItemChanged(position);
             listener.onQuantityChanged(item);

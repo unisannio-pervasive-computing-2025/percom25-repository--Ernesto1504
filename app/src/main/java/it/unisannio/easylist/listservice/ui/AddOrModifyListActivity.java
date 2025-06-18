@@ -60,6 +60,7 @@ public class AddOrModifyListActivity extends AppCompatActivity {
                         break;
                 }
                 finish();
+                return;
             }
             Toast.makeText(this, "E' necessario inserire il nome di una lista", Toast.LENGTH_LONG).show();
         });

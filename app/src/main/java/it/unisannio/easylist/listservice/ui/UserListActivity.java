@@ -2,6 +2,7 @@ package it.unisannio.easylist.listservice.ui;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.*;
@@ -22,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.*;
+import org.json.JSONArray;
 import java.io.File;
 
 
@@ -37,6 +39,8 @@ public class UserListActivity extends AppCompatActivity {
     private FirebaseFirestore firestore;
     private FirestoreItemAdapter userAdapter;
 
+    private FirebaseStorage storage;
+
     private String userUid;
     private String selectedListUid = null;
     private Map<String, Double> itemPrices = new HashMap<>(); // Mappa per memorizzare i prezzi degli oggetti
@@ -46,6 +50,7 @@ public class UserListActivity extends AppCompatActivity {
     private EditText editTextItem;
     private EditText editTextListName;
     private EditText editTextQuantity;
+    private AutoCompleteTextView autoCompleteProdotti;
 
     private List<FirestoreList> localListsUser = new ArrayList<>();
     private ArrayAdapter<FirestoreList> spinnerAdapterUser;
@@ -71,17 +76,22 @@ public class UserListActivity extends AppCompatActivity {
 
         firestore = firebaseService.getFirestore();
 
-        FirebaseStorage storage = firebaseService.getStorage();
+        storage = firebaseService.getStorage();
 
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
-        editTextItem = findViewById(R.id.editTextItem);
+        //editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
         editTextQuantity = findViewById(R.id.editTextQuantity); // Aggiunto per la quantità
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
         Button buttonRenameList = findViewById(R.id.buttonRenameList);
         Button buttonDeleteList = findViewById(R.id.buttonDeleteList);
+        autoCompleteProdotti = findViewById(R.id.autoCompleteProdotti);
+        List<String> productNames = new ArrayList<>();
+        ArrayAdapter<String> productAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, productNames);
+        autoCompleteProdotti.setAdapter(productAdapter);
+        autoCompleteProdotti.setThreshold(1); // Mostra suggerimenti dopo 1 carattere
 
         RecyclerView recyclerView = findViewById(R.id.recyclerViewItems);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -100,11 +110,6 @@ public class UserListActivity extends AppCompatActivity {
 
             @Override
             public void onQuantityChanged(FirestoreItem item) { String itemKey = item.name.toLowerCase(Locale.ROOT);
-                int maxQuantity = itemMaxQuantities.getOrDefault(itemKey, Integer.MAX_VALUE);
-                if (item.quantity > maxQuantity) {
-                    Toast.makeText(UserListActivity.this, "Quantità massima per " + item.name + " è " + maxQuantity, Toast.LENGTH_SHORT).show();
-                    return;
-                }
                 // Solo se la quantità è valida aggiorna il database
                 updateItemQuantity(item);
             }
@@ -130,46 +135,7 @@ public class UserListActivity extends AppCompatActivity {
         // Ricevi volantino selezionato (PDF o PNG)
         String selectedFlyer = getIntent().getStringExtra("selected_flyer");
 
-        if (selectedFlyer != null && !selectedFlyer.isEmpty()) {
-            // Rimuovo estensione dal nome del volantino (es. "volantino1.pdf" -> "volantino1")
-            String flyerNameWithoutExt = selectedFlyer.contains(".") ?
-                    selectedFlyer.substring(0, selectedFlyer.lastIndexOf('.')) : selectedFlyer;
-
-            // Creo path del file JSON corrispondente
-            String prezziJsonPath = "prices/" + flyerNameWithoutExt + ".json";
-
-            StorageReference prezziRef = storage.getReference(prezziJsonPath);
-
-            prezziRef.getBytes(1024 * 1024) // fino a 1MB
-                    .addOnSuccessListener(bytes -> {
-                        try {
-                            String json = new String(bytes, StandardCharsets.UTF_8);
-                            JSONObject jsonObject = new JSONObject(json);
-                            Iterator<String> keys = jsonObject.keys();
-                            itemPrices.clear(); // pulisco la mappa prima di inserire i nuovi prezzi
-                            itemMaxQuantities.clear(); // pulisco la mappa prima di inserire le nuove quantità
-                            while (keys.hasNext()) {
-                                String key = keys.next().toLowerCase(Locale.ROOT);
-                                JSONObject prodottoObj = jsonObject.getJSONObject(key);
-
-                                double prezzo = prodottoObj.getDouble("price");
-                                int quantita = prodottoObj.getInt("quantity");
-
-                                itemPrices.put(key, prezzo);
-                                itemMaxQuantities.put(key, quantita);
-                                userAdapter.setItemMaxQuantities(itemMaxQuantities);
-                            }
-                            Toast.makeText(this, "Prezzi caricati dal volantino " + flyerNameWithoutExt, Toast.LENGTH_SHORT).show();
-                        } catch (Exception e) {
-                            Toast.makeText(this, "Errore parsing prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(this, "Errore caricamento prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                    });
-        } else {
-            Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
-        }
+        loadPricesFromFlyer(selectedFlyer);
 
         String selectedListName = getIntent().getStringExtra("selected_list_name");
         loadListsFromFirestore(() -> {
@@ -194,7 +160,7 @@ public class UserListActivity extends AppCompatActivity {
         });
 
         buttonAdd.setOnClickListener(v -> {
-            String itemName = editTextItem.getText().toString().trim();
+            String itemName = autoCompleteProdotti.getText().toString().trim();
             String quantityText = editTextQuantity.getText().toString().trim();
             if (itemName.isEmpty() || quantityText.isEmpty()) {
                 Toast.makeText(this, "Inserisci nome e quantità", Toast.LENGTH_SHORT).show();
@@ -202,7 +168,7 @@ public class UserListActivity extends AppCompatActivity {
             }
             int quantity = Integer.parseInt(quantityText);
             addItemToFirestore(itemName, quantity);
-            editTextItem.setText("");
+            autoCompleteProdotti.setText("");
             editTextQuantity.setText("");
         });
 
@@ -234,6 +200,11 @@ public class UserListActivity extends AppCompatActivity {
             }
         });
 
+        autoCompleteProdotti.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                autoCompleteProdotti.showDropDown();
+            }
+        });
     }
 
     @Override
@@ -283,7 +254,6 @@ public class UserListActivity extends AppCompatActivity {
         builder.setNegativeButton("Annulla", (dialog, which) -> dialog.cancel());
         builder.show();
     }
-
 
     private void showEditListDialog(FirestoreList list) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -358,22 +328,20 @@ public class UserListActivity extends AppCompatActivity {
     }
 
     //Metodo per ottenere gli oggetti Item da Firestore
-    private void loadItemsFromFirestore(String listId) {
+    private void loadItemsFromFirestore(String listUid) {
         firestore.collection("users").document(userUid)
-                .collection("lists").document(listId)
+                .collection("lists").document(listUid)
                 .collection("items")
                 .get()
-                .addOnSuccessListener(snapshot -> {
+                .addOnSuccessListener(queryDocumentSnapshots -> {
                     List<FirestoreItem> items = new ArrayList<>();
-                    for (QueryDocumentSnapshot doc : snapshot) {
-                        String name = doc.getString("name");
-                        double price = doc.contains("price") ? doc.getDouble("price") : 0.0;
-                        int quantity = doc.contains("quantity") ? doc.getLong("quantity").intValue() : 1;
-                        String id = doc.getId();
-                        items.add(new FirestoreItem(id, name, price, quantity));
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        FirestoreItem item = doc.toObject(FirestoreItem.class);
+                        item.firestoreId = doc.getId();
+                        items.add(item);
                     }
                     userAdapter.setItems(items);
-                    updateTotalPrice();
+                    updateTotalPrice();  // <-- Aggiorna il totale dopo aver caricato i nuovi item
                 });
     }
 
@@ -406,15 +374,9 @@ public class UserListActivity extends AppCompatActivity {
             return;
         }
 
-        String itemKey = name.toLowerCase(Locale.ROOT);
+        String itemKey = normalizeKey(autoCompleteProdotti.getText().toString().trim());
         if (!itemPrices.containsKey(itemKey)) {
             Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + name, Toast.LENGTH_SHORT).show();
-            return; // blocca l'aggiunta
-        }
-
-        int maxQuantity = itemMaxQuantities.getOrDefault(itemKey, Integer.MAX_VALUE);
-        if (quantity > maxQuantity) {
-            Toast.makeText(this, "Quantità massima per " + name + " è " + maxQuantity, Toast.LENGTH_SHORT).show();
             return; // blocca l'aggiunta
         }
 
@@ -436,16 +398,10 @@ public class UserListActivity extends AppCompatActivity {
     private void updateItemInFirestore(FirestoreItem item, String newName, int newQuantity) {
         if (selectedListUid == null) return;
 
-        String itemKey = newName.toLowerCase(Locale.ROOT);
+        String itemKey = normalizeKey(newName);
         if (!itemPrices.containsKey(itemKey)) {
             Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + newName, Toast.LENGTH_SHORT).show();
             return;
-        }
-
-        int maxQuantity = itemMaxQuantities.getOrDefault(itemKey, Integer.MAX_VALUE);
-        if (newQuantity > maxQuantity) {
-            Toast.makeText(this, "Quantità massima per " + newName + " è " + maxQuantity, Toast.LENGTH_SHORT).show();
-            return; // blocca l'aggiornamento
         }
 
         double newPrice = itemPrices.get(itemKey);
@@ -482,43 +438,98 @@ public class UserListActivity extends AppCompatActivity {
     }
 
     private void updateTotalPrice() {
+        if (userAdapter == null || userAdapter.getItems() == null) return;
+
         double total = 0.0;
         for (FirestoreItem item : userAdapter.getItems()) {
-            total += item.price * item.quantity;
+            String key = (item.itemKey != null) ? item.itemKey : normalizeKey(item.name);
+            double prezzo = itemPrices.getOrDefault(key, item.price);
+            total += prezzo * item.quantity;
         }
+
+
         String formattedTotal = String.format(Locale.ROOT, "%.2f", total);
         TextView textViewTotal = findViewById(R.id.textViewTotal);
-        textViewTotal.setText("Totale: € " + formattedTotal);
+        if (textViewTotal != null) {
+            textViewTotal.setText("Totale: € " + formattedTotal);
+        }
+    }
+
+    private void loadPricesFromFlyer(String selectedFlyer) {
+        if (selectedFlyer == null || selectedFlyer.isEmpty()) {
+            Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String flyerName = selectedFlyer.replace(".pdf", "");
+        String prezziJsonPath = "prices/" + flyerName + ".json"; // Usa il file specifico
+
+        StorageReference prezziRef = storage.getReference(prezziJsonPath);
+
+        prezziRef.getBytes(1024 * 1024)
+                .addOnSuccessListener(bytes -> {
+                    try {
+                        String json = new String(bytes, StandardCharsets.UTF_8);
+                        JSONObject productsObject = new JSONObject(json);
+
+                        itemPrices.clear();
+                        List<String> suggerimenti = new ArrayList<>();
+                        Iterator<String> keys = productsObject.keys();
+
+                        while (keys.hasNext()) {
+                            String originalKey = keys.next();
+                            String key = normalizeKey(originalKey); // Normalizza la chiave
+                            double prezzo = productsObject.getDouble(originalKey);
+                            itemPrices.put(key, prezzo);
+                            suggerimenti.add(originalKey); // Aggiungi il nome originale per i suggerimenti
+                        }
+
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, suggerimenti);
+                        autoCompleteProdotti.setAdapter(adapter);
+
+                        Toast.makeText(this, "Prezzi caricati dal volantino " + flyerName, Toast.LENGTH_SHORT).show();
+
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Errore parsing prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Errore caricamento prezzi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void updateItemQuantity(FirestoreItem item) {
         if (selectedListUid == null) return;
 
-        String itemKey = item.name.toLowerCase(Locale.ROOT);
+        String itemKey = normalizeKey(item.name);
         if (!itemPrices.containsKey(itemKey)) {
             Toast.makeText(this, "Prezzo non disponibile per il prodotto: " + item.name, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        int maxQuantity = itemMaxQuantities.getOrDefault(itemKey, Integer.MAX_VALUE);
-        if (item.quantity > maxQuantity) {
-            Toast.makeText(this, "Quantità massima per " + item.name + " è " + maxQuantity, Toast.LENGTH_SHORT).show();
-            return; // blocca l'aggiornamento
-        }
-
-        double pricePerUnit = itemPrices.get(itemKey);
+        double pricePerUnit = itemPrices.getOrDefault(normalizeKey(item.name), 0.0);
 
         Map<String, Object> updatedData = new HashMap<>();
-        updatedData.put("quantity", item.quantity);
+        updatedData.put("quantity", item.quantity); // <-- usa getter se disponibile
         updatedData.put("price", pricePerUnit);
 
         firestore.collection("users").document(userUid)
                 .collection("lists").document(selectedListUid)
-                .collection("items").document(item.firestoreId)
+                .collection("items").document(item.firestoreId) // <-- usa getFirestoreId() se disponibile
                 .update(updatedData)
-                .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid))
+                .addOnSuccessListener(unused -> {
+                    loadItemsFromFirestore(selectedListUid);
+                })
                 .addOnFailureListener(e ->
                         Toast.makeText(this, "Errore aggiornamento quantità: " + e.getMessage(), Toast.LENGTH_SHORT).show()
                 );
     }
+
+    private String normalizeKey(String key) {
+        return key.toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]", " ")   // Rimuove simboli strani
+                .replaceAll("\\s+", " ")       // Spazi multipli → singolo spazio
+                .trim();
+    }
+
 }

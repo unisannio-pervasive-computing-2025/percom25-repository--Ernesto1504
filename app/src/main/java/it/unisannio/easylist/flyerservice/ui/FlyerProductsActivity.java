@@ -12,6 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -76,22 +77,25 @@ public class FlyerProductsActivity extends AppCompatActivity {
                         String json = new String(bytes, StandardCharsets.UTF_8);
                         JSONObject jsonObject = new JSONObject(json);
 
-                        Map<String, List<String>> categoryMap = new HashMap<>();
+                        Map<String, Map<String, List<String>>> categoryMap = new HashMap<>();
+                        String category = "Prodotti";
+                        categoryMap.putIfAbsent(category, new HashMap<>());
+                        Map<String, List<String>> products = categoryMap.get(category);
 
-                        // Organizza prodotti per categoria (esempio semplice con nome categoria nel nome prodotto)
                         Iterator<String> keys = jsonObject.keys();
                         while (keys.hasNext()) {
-                            String productName = keys.next(); // Esempio: "Frutta - Mela"
-                            String[] parts = productName.split(" - ");
-                            String category = parts.length > 1 ? parts[0] : "Generale";
-                            String name = parts.length > 1 ? parts[1] : productName;
+                            String key = keys.next(); // es: "uova bio coop"
+                            double price = jsonObject.getDouble(key);
 
-                            JSONObject productDetails = jsonObject.getJSONObject(productName);
-                            double price = productDetails.getDouble("price");
-                            int quantity = productDetails.getInt("quantity");
+                            // Prendi la prima parola come prodotto, il resto come brand
+                            int idx = key.indexOf(" ");
+                            if (idx == -1) continue; // formato non valido
+                            String productName = key.substring(0, idx);
+                            String brand = key.substring(idx + 1);
 
-                            categoryMap.putIfAbsent(category, new ArrayList<>());
-                            categoryMap.get(category).add(name + " - €" + price + " - Quantità: " + quantity);
+                            String offer = brand + " - €" + price;
+                            products.putIfAbsent(productName, new ArrayList<>());
+                            products.get(productName).add(offer);
                         }
 
                         showProducts(categoryMap);
@@ -105,47 +109,52 @@ public class FlyerProductsActivity extends AppCompatActivity {
                 });
     }
 
-    private void showProducts(Map<String, List<String>> categoryMap) {
-        String userUid = getIntent().getStringExtra("user_uid"); // Recupera anche l'UID dell'utente
+    private void showProducts(Map<String, Map<String, List<String>>> categoryMap) {
+        String userUid = getIntent().getStringExtra("user_uid");
 
-        for (Map.Entry<String, List<String>> entry : categoryMap.entrySet()) {
-            String category = entry.getKey();
-            List<String> products = entry.getValue();
+        for (Map.Entry<String, Map<String, List<String>>> categoryEntry : categoryMap.entrySet()) {
+            String category = categoryEntry.getKey();
+            Map<String, List<String>> products = categoryEntry.getValue();
 
             TextView categoryTitle = new TextView(this);
             categoryTitle.setText(category);
-            categoryTitle.setTextSize(18);
+            categoryTitle.setTextSize(20);
             categoryTitle.setPadding(0, 20, 0, 10);
             productsLayout.addView(categoryTitle);
 
-            for (String productInfo : products) {
-                LinearLayout row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
+            for (Map.Entry<String, List<String>> productEntry : products.entrySet()) {
+                String productName = productEntry.getKey();
+                List<String> offers = productEntry.getValue();
 
-                TextView productText = new TextView(this);
-                productText.setText(productInfo);
-                productText.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                TextView productTitle = new TextView(this);
+                productTitle.setText("- " + productName);
+                productTitle.setTextSize(18);
+                productTitle.setPadding(0, 10, 0, 5);
+                productsLayout.addView(productTitle);
 
-                Button addButton = new Button(this);
-                addButton.setText("+");
-                addButton.setOnClickListener(v -> {
-                    // Dividi nome prodotto e prezzo per passare al nuovo Intent
-                    String[] parts = productInfo.split(" - €| - Quantità: ");
-                    if (parts.length >= 3) {
-                        String productName = parts[0];
-                        double price = Double.parseDouble(parts[1]);
-                        int quantity = Integer.parseInt(parts[2]);
+                for (String offerInfo : offers) {
+                    LinearLayout row = new LinearLayout(this);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
 
-                        String flyerListName = selectedFlyer.replace(".pdf", ""); // Rimuovi l'estensione .pdf per il nome della lista
-                        // Aggiungi direttamente alla lista Firestore
-                        addProductToUserList(flyerListName, userUid, productName, 1, price);
-                        Toast.makeText(FlyerProductsActivity.this, "Prodotto aggiunto alla lista: " + productName, Toast.LENGTH_SHORT).show();
-                    }
-                });
+                    TextView offerText = new TextView(this);
+                    offerText.setText("    " + offerInfo);
+                    offerText.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-                row.addView(productText);
-                row.addView(addButton);
-                productsLayout.addView(row);
+                    Button addButton = new Button(this);
+                    addButton.setText("+");
+                    addButton.setOnClickListener(v -> {
+                        String brand = offerInfo.split(" - €")[0];
+                        double price = Double.parseDouble(offerInfo.split(" - €")[1]);
+
+                        String flyerListName = selectedFlyer.replace(".pdf", "");
+                        addProductToUserList(flyerListName, userUid, productName + " (" + brand + ")", 1, price);
+                        Toast.makeText(FlyerProductsActivity.this, "Aggiunto: " + productName + " (" + brand + ")", Toast.LENGTH_SHORT).show();
+                    });
+
+                    row.addView(offerText);
+                    row.addView(addButton);
+                    productsLayout.addView(row);
+                }
             }
         }
     }
@@ -217,7 +226,8 @@ public class FlyerProductsActivity extends AppCompatActivity {
     // Metodo di supporto per aggiungere l'item
     private void addItemToList(FirebaseFirestore firestore, String userUid, String listId, String productName, int quantity, double price) {
         Map<String, Object> item = new HashMap<>();
-        item.put("name", productName);
+        item.put("name", productName);                          // "uova (Bio Coop)"
+        item.put("itemKey", normalizeKey(productName));         // "uova bio coop"
         item.put("quantity", quantity);
         item.put("price", price);
 
@@ -225,5 +235,13 @@ public class FlyerProductsActivity extends AppCompatActivity {
                 .collection("lists").document(listId)
                 .collection("items")
                 .add(item);
+    }
+
+
+    private String normalizeKey(String key) {
+        return key.toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]", " ")   // Rimuove simboli strani
+                .replaceAll("\\s+", " ")       // Spazi multipli → singolo spazio
+                .trim();
     }
 }
