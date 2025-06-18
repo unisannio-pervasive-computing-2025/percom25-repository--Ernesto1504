@@ -3,15 +3,17 @@ package it.unisannio.easylist.listservice.ui;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.MenuItem;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.*;
+
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
@@ -25,7 +27,6 @@ import java.net.URLEncoder;
 import java.util.*;
 import org.json.JSONArray;
 import java.io.File;
-
 
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.common.FirebaseService;
@@ -59,6 +60,7 @@ public class UserListActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         //Controllo se l'utente è autenticato
         userUid = getIntent().getStringExtra("user_uid");
@@ -212,6 +214,12 @@ public class UserListActivity extends AppCompatActivity {
         super.onResume();
         // Ricarica le liste quando l'attività viene ripresa
         loadListsFromFirestore(null);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) finish();
+        return super.onOptionsItemSelected(item);
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto

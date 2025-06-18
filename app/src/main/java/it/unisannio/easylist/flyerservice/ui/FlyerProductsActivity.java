@@ -3,9 +3,12 @@ package it.unisannio.easylist.flyerservice.ui;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.*;
+
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -33,6 +36,7 @@ public class FlyerProductsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_flyer_products);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         productsLayout = findViewById(R.id.productsLayout);
         selectedFlyer = getIntent().getStringExtra("selected_flyer");
@@ -65,6 +69,12 @@ public class FlyerProductsActivity extends AppCompatActivity {
             intent.putExtra("selected_list_name", flyerListName);
             startActivity(intent);
         });
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) finish();
+        return super.onOptionsItemSelected(item);
     }
 
     private void loadProductList(String pricesFile) {
