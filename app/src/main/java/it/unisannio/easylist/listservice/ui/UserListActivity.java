@@ -1,5 +1,6 @@
 package it.unisannio.easylist.listservice.ui;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -14,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
@@ -30,6 +32,8 @@ import java.io.File;
 
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.common.FirebaseService;
+import it.unisannio.easylist.flyerservice.ui.FlyerCategoriesActivity;
+import it.unisannio.easylist.flyerservice.ui.FlyerProductsActivity;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
 
@@ -206,6 +210,31 @@ public class UserListActivity extends AppCompatActivity {
             if (hasFocus) {
                 autoCompleteProdotti.showDropDown();
             }
+        });
+
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+        // Imposta la voce selezionata
+        bottomNavigationView.setSelectedItemId(R.id.nav_lists);
+
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_lists) {
+                // Sei già qui, non fare nulla
+                return true;
+            } else if (itemId == R.id.nav_categories) {
+                Intent intent = new Intent(this, FlyerCategoriesActivity.class);
+                intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+                return true;
+            } else if (itemId == R.id.nav_products) {
+                Intent intent = new Intent(this, FlyerProductsActivity.class);
+                intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+                return true;
+            }
+            return false;
         });
     }
 

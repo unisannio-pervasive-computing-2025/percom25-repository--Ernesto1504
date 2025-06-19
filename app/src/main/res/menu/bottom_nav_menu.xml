@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_products"
+        android:icon="@drawable/ic_products"
+        android:title="Prodotti"/>
+    <item
+        android:id="@+id/nav_categories"
+        android:icon="@drawable/ic_categories"
+        android:title="Categorie"/>
+    <item
+        android:id="@+id/nav_lists"
+        android:icon="@drawable/ic_lists"
+        android:title="Liste"/>
+</menu>

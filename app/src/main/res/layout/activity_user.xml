@@ -1,21 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="16dp">
 
-    <WebView
-        android:id="@+id/webViewFlyer"
-        android:layout_width="match_parent"
-        android:layout_height="400dp"
-        android:overScrollMode="always"
-        android:visibility="gone" />
-
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -53,17 +47,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp" />
 
-            <!--
-            <EditText
-                android:id="@+id/editTextItem"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:hint="Aggiungi un elemento" />-->
-
             <AutoCompleteTextView
                 android:id="@+id/autoCompleteProdotti"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:hint="Inserisci prodotto" />
 
             <EditText
@@ -95,19 +82,14 @@
                 android:gravity="end"
                 android:layout_marginTop="16dp" />
 
-            <ImageView
-                android:id="@+id/imageViewFlyer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scaleType="fitCenter"
-                android:visibility="gone" />
-
-            <!-- AGGIUNTE -->
-            <!--<Button
-                android:id="@+id/buttonShowFlyer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Mostra Volantino" />-->
         </LinearLayout>
     </ScrollView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        app:menu="@menu/bottom_nav_menu"/>
+
 </LinearLayout>

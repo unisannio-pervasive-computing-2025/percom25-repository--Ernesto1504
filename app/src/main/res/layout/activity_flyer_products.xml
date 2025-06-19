@@ -1,52 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="16dp">
 
     <WebView
         android:id="@+id/webViewFlyer"
         android:layout_width="match_parent"
-        android:layout_height="400dp"
+        android:layout_height="600dp"
         android:overScrollMode="always"
         android:visibility="gone" />
 
-    <ScrollView
+    <ImageView
+        android:id="@+id/imageViewFlyer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="Lista di prodotti in offerta" >
+        android:layout_height="wrap_content"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+    <Button
+        android:id="@+id/btnGoToCategories"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Categorie" />
 
-            <LinearLayout
-                android:id="@+id/productsLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp" />
-
-            <ImageView
-                android:id="@+id/imageViewFlyer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scaleType="fitCenter"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/btnGoToUserList"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Vai alla lista"
-                android:layout_marginTop="16dp"
-                android:layout_gravity="center" />
-
-        </LinearLayout>
-
-    </ScrollView>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        app:menu="@menu/bottom_nav_menu"/>
 
 </LinearLayout>
