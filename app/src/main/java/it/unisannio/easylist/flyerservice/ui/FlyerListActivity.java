@@ -14,7 +14,6 @@ import java.util.List;
 
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.flyerservice.viewmodel.FlyerListViewModel;
-import it.unisannio.easylist.listservice.ui.UserListActivity;
 
 public class FlyerListActivity extends AppCompatActivity {
 

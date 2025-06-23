@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <!-- Nome gruppo -->
+    <TextView
+        android:id="@+id/textViewGroupName"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Nome gruppo" />
+
+    <!-- Pulsante per condividere lista personale -->
+    <Button
+        android:id="@+id/buttonSharePersonalList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Condividi lista personale"
+        android:layout_marginTop="8dp" />
+
+    <Button
+        android:id="@+id/buttonShowInviteCode"
+        android:text="Codice invito"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <!-- RecyclerView per liste del gruppo -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewLists"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp" />
+</LinearLayout>

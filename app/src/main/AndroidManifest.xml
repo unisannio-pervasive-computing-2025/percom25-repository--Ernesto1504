@@ -12,7 +12,7 @@
         android:theme="@style/Theme.EasyList"
         android:supportsRtl="true">
 
-        <!-- Activity di SPESA -->
+        <!-- Activity di LOGIN -->
         <activity android:name=".authservice.auth.LoginActivity"
             android:exported="true">
             <intent-filter>
@@ -22,8 +22,7 @@
         </activity>
         <activity android:name=".authservice.auth.RegisterActivity" />
 
-        <!-- Activity di NOTA -->
-        <activity android:name=".listservice.ui.GuestListActivity" />
+        <!-- Activity di LISTA e VOLANTINO -->
         <activity android:name=".listservice.ui.UserListActivity" />
         <activity android:name=".flyerservice.ui.FlyerListActivity" />
         <activity android:name=".flyerservice.ui.FlyerProductsActivity" />
@@ -33,5 +32,16 @@
         <activity android:name=".listservice.ui.ShowGuestListsActivity"/>
         <activity android:name=".listservice.ui.AddOrModifyListActivity"/>
         <activity android:name=".listservice.ui.ShowItemsActivity"/>
+
+        <!-- Activity di gestione dei gruppi -->
+        <activity android:name=".groupservice.ui.GroupListsActivity"/>
+        <activity android:name=".groupservice.ui.UserGroupsActivity"/>
+        <activity android:name=".groupservice.ui.CreateGroupActivity"/>
+        <activity android:name=".groupservice.ui.JoinGroupActivity"/>
+        <meta-data
+            android:name="firebaseAppLogLevel"
+            android:value="DEBUG" />
+
     </application>
+
 </manifest>

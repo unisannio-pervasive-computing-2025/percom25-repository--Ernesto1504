@@ -1,12 +1,9 @@
 package it.unisannio.easylist.listservice.ui;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.*;
 
 import androidx.annotation.NonNull;
@@ -16,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
@@ -24,16 +22,15 @@ import com.google.firebase.storage.StorageReference;
 import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 
-import java.io.IOException;
-import java.net.URLEncoder;
 import java.util.*;
-import org.json.JSONArray;
-import java.io.File;
 
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.flyerservice.ui.FlyerCategoriesActivity;
 import it.unisannio.easylist.flyerservice.ui.FlyerProductsActivity;
+import it.unisannio.easylist.groupservice.model.ShoppingList;
+import it.unisannio.easylist.groupservice.ui.GroupListsActivity;
+import it.unisannio.easylist.groupservice.ui.UserGroupsActivity;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
 
@@ -50,9 +47,7 @@ public class UserListActivity extends AppCompatActivity {
     private String selectedListUid = null;
     private Map<String, Double> itemPrices = new HashMap<>(); // Mappa per memorizzare i prezzi degli oggetti
 
-    private Map<String, Integer> itemMaxQuantities = new HashMap<>(); // Mappa per memorizzare le quantità massime degli oggetti
     private Spinner spinnerLists;
-    private EditText editTextItem;
     private EditText editTextListName;
     private EditText editTextQuantity;
     private AutoCompleteTextView autoCompleteProdotti;
@@ -86,7 +81,6 @@ public class UserListActivity extends AppCompatActivity {
 
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
-        //editTextItem = findViewById(R.id.editTextItem);
         editTextListName = findViewById(R.id.editTextListName);
         editTextQuantity = findViewById(R.id.editTextQuantity); // Aggiunto per la quantità
         Button buttonAdd = findViewById(R.id.buttonAdd);
@@ -115,7 +109,7 @@ public class UserListActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onQuantityChanged(FirestoreItem item) { String itemKey = item.name.toLowerCase(Locale.ROOT);
+            public void onQuantityChanged(FirestoreItem item) {
                 // Solo se la quantità è valida aggiorna il database
                 updateItemQuantity(item);
             }
@@ -233,6 +227,12 @@ public class UserListActivity extends AppCompatActivity {
                 intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                 startActivity(intent);
                 return true;
+            } else if (itemId == R.id.nav_groups) {
+                Intent intent = new Intent(this, UserGroupsActivity.class);
+                intent.putExtra("user_uid", userUid);
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+                return true;
             }
             return false;
         });
@@ -249,6 +249,94 @@ public class UserListActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();
         return super.onOptionsItemSelected(item);
+    }
+
+    private void showSelectGroupDialog(FirestoreList listToShare) {
+        FirebaseFirestore.getInstance().collection("groups")
+                .whereArrayContains("members", userUid)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    List<String> groupNames = new ArrayList<>();
+                    List<DocumentSnapshot> groupDocs = new ArrayList<>();
+
+                    for (DocumentSnapshot doc : querySnapshot) {
+                        groupNames.add(doc.getString("name"));
+                        groupDocs.add(doc);
+                    }
+
+                    if (groupNames.isEmpty()) {
+                        Toast.makeText(this, "Non fai parte di nessun gruppo.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    new AlertDialog.Builder(this)
+                            .setTitle("Seleziona gruppo")
+                            .setItems(groupNames.toArray(new String[0]), (dialog, which) -> {
+                                DocumentSnapshot selectedGroup = groupDocs.get(which);
+                                shareListWithGroup(listToShare, selectedGroup.getId(), selectedGroup.getString("name"));
+                            })
+                            .show();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Errore nel recupero gruppi.", Toast.LENGTH_SHORT).show()
+                );
+    }
+
+    private void shareListWithGroup(FirestoreList list, String groupId, String groupName) {
+        firestore.collection("users").document(userUid)
+                .collection("lists").document(list.firestoreId)
+                .collection("items")
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    ArrayList<String> items = new ArrayList<>();
+                    for (DocumentSnapshot doc : querySnapshot) {
+                        FirestoreItem item = doc.toObject(FirestoreItem.class);
+                        if (item != null) items.add(item.name);
+                    }
+
+                    ShoppingList sharedList = new ShoppingList(
+                            null,
+                            list.name,
+                            items,
+                            userUid
+                    );
+
+                    FirebaseFirestore.getInstance()
+                            .collection("groups").document(groupId)
+                            .collection("shoppingLists")
+                            .add(sharedList)
+                            .addOnSuccessListener(documentReference -> {
+                                Snackbar.make(findViewById(android.R.id.content),
+                                                "Lista condivisa in '" + groupName + "'",
+                                                Snackbar.LENGTH_LONG)
+                                        .setAction("Vai al gruppo", v -> openGroupListsActivity(groupId, groupName))
+                                        .show();
+                            })
+                            .addOnFailureListener(e ->
+                                    Toast.makeText(this, "Errore durante la condivisione.", Toast.LENGTH_SHORT).show()
+                            );
+                });
+    }
+
+    private void openGroupListsActivity(String groupId, String groupName) {
+        Intent intent = new Intent(this, GroupListsActivity.class);
+        intent.putExtra("GROUP_ID", groupId);
+        intent.putExtra("GROUP_NAME", groupName);
+        startActivity(intent);
+    }
+
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        FirestoreList selected = (FirestoreList) parent.getItemAtPosition(position);
+        selectedListUid = selected.firestoreId;
+        loadItemsFromFirestore(selectedListUid);
+
+        // Chiedi se vuole condividerla in un gruppo
+        new AlertDialog.Builder(this)
+                .setTitle("Condividi lista")
+                .setMessage("Vuoi condividere \"" + selected.name + "\" in un gruppo?")
+                .setPositiveButton("Condividi", (dialog, which) -> showSelectGroupDialog(selected))
+                .setNegativeButton("Annulla", null)
+                .show();
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto

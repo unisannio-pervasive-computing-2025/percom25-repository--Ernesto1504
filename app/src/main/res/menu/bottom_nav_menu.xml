@@ -2,14 +2,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_products"
-        android:icon="@drawable/ic_products"
-        android:title="Prodotti"/>
+        android:icon="@drawable/ic_product_png"
+        android:title="Volantino"/>
     <item
         android:id="@+id/nav_categories"
-        android:icon="@drawable/ic_categories"
+        android:icon="@drawable/ic_category_png"
         android:title="Categorie"/>
     <item
         android:id="@+id/nav_lists"
-        android:icon="@drawable/ic_lists"
+        android:icon="@drawable/ic_lists_png"
         android:title="Liste"/>
+    <item
+        android:id="@+id/nav_groups"
+        android:icon="@drawable/ic_group_png"
+        android:title="Gruppi"/>
 </menu>

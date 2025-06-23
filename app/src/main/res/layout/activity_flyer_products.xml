@@ -9,7 +9,7 @@
     <WebView
         android:id="@+id/webViewFlyer"
         android:layout_width="match_parent"
-        android:layout_height="600dp"
+        android:layout_height="590dp"
         android:overScrollMode="always"
         android:visibility="gone" />
 
@@ -21,10 +21,10 @@
         android:visibility="gone" />
 
     <Button
-        android:id="@+id/btnGoToCategories"
+        android:id="@+id/btnGoToFlyerList"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Categorie" />
+        android:text="Torna ai volantini"/>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"

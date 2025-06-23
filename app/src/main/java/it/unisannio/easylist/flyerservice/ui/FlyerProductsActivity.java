@@ -12,24 +12,18 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
 
 import it.unisannio.easylist.R;
+import it.unisannio.easylist.groupservice.ui.UserGroupsActivity;
 import it.unisannio.easylist.listservice.ui.UserListActivity;
 
 public class FlyerProductsActivity extends AppCompatActivity {
 
-    private LinearLayout productsLayout;
     private WebView webViewFlyer;
 
     @Override
@@ -51,16 +45,13 @@ public class FlyerProductsActivity extends AppCompatActivity {
             Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
         }
 
-        Button btnGoToCategories = findViewById(R.id.btnGoToCategories);
-        btnGoToCategories.setOnClickListener(v -> {
+        Button btnGoToFlyerList = findViewById(R.id.btnGoToFlyerList);
+        btnGoToFlyerList.setOnClickListener(v -> {
             String userUid = getIntent().getStringExtra("user_uid");
-            String flyerListName = selectedFlyer.replace(".pdf", ""); // Nome della lista
-
-            Intent intent = new Intent(FlyerProductsActivity.this, FlyerCategoriesActivity.class);
+            Intent intent = new Intent(FlyerProductsActivity.this, FlyerListActivity.class);
             intent.putExtra("user_uid", userUid);
-            intent.putExtra("selected_flyer", selectedFlyer);
-            intent.putExtra("selected_list_name", flyerListName);
             startActivity(intent);
+            finish();
         });
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
@@ -80,6 +71,12 @@ public class FlyerProductsActivity extends AppCompatActivity {
                 return true;
             } else if (itemId == R.id.nav_lists) {
                 Intent intent = new Intent(this, UserListActivity.class);
+                intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+                return true;
+            } else if (itemId == R.id.nav_groups) {
+                Intent intent = new Intent(this, UserGroupsActivity.class);
                 intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
                 intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                 startActivity(intent);
