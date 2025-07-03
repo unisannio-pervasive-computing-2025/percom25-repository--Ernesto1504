@@ -27,6 +27,7 @@ import it.unisannio.easylist.R;
 import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.flyerservice.ui.FlyerCategoriesActivity;
 import it.unisannio.easylist.flyerservice.ui.FlyerProductsActivity;
+import it.unisannio.easylist.flyerservice.ui.MarketInfoActivity;
 import it.unisannio.easylist.groupservice.ui.UserGroupsActivity;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
@@ -88,6 +89,7 @@ public class UserListActivity extends AppCompatActivity {
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
         Button buttonRenameList = findViewById(R.id.buttonRenameList);
         Button buttonDeleteList = findViewById(R.id.buttonDeleteList);
+        Button buttonToMap = findViewById(R.id.buttonToMap);
         autoCompleteProdotti = findViewById(R.id.autoCompleteProdotti);
         List<String> productNames = new ArrayList<>();
         ArrayAdapter<String> productAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, productNames);
@@ -207,6 +209,17 @@ public class UserListActivity extends AppCompatActivity {
         autoCompleteProdotti.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 autoCompleteProdotti.showDropDown();
+            }
+        });
+
+        buttonToMap.setOnClickListener(v -> {
+            if (selectedListUid != null) {
+                Intent intent = new Intent(this, MarketInfoActivity.class);
+                intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Seleziona una lista prima di aprire la mappa", Toast.LENGTH_SHORT).show();
             }
         });
 

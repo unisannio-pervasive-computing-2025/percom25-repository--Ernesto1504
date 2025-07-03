@@ -26,10 +26,28 @@
         android:text="Mostra Codice Invito"
         android:layout_marginTop="8dp"/>
 
+    <Button
+        android:id="@+id/buttonEditGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Modifica Gruppo"
+        android:layout_marginTop="8dp" />
+
+    <Button
+        android:id="@+id/buttonDeleteGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Elimina Gruppo"
+        android:layout_marginTop="8dp"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#D32F2F" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewLists"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"/>
+
+
 </LinearLayout>
 

@@ -6,11 +6,13 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,18 +20,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.groupservice.model.Group;
 import it.unisannio.easylist.groupservice.model.ShoppingList;
 import it.unisannio.easylist.listservice.model.FirestoreItem;
 
 public class GroupRepository {
 
-    // Repository per gestire le operazioni sui gruppi e le liste della spesa
     private final FirebaseFirestore firestore = FirebaseFirestore.getInstance();
     private static final String COLLECTION_GROUPS = "groups";
     private static final String SUBCOLLECTION_LISTS = "lists";
+    private final FirebaseService firebaseService = FirebaseService.getInstance();
 
-    // Singleton pattern
     private String getCurrentUserId() {
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
             return FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -38,7 +40,6 @@ public class GroupRepository {
         }
     }
 
-    // Metodo per generare un codice di invito casuale di 6 caratteri
     private String generateInviteCode() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         Random rnd = new Random();
@@ -49,7 +50,6 @@ public class GroupRepository {
         return code.toString();
     }
 
-    // Metodo per creare un nuovo gruppo
     public LiveData<String> createGroup(String groupName) {
         MutableLiveData<String> inviteCodeLiveData = new MutableLiveData<>();
 
@@ -80,7 +80,6 @@ public class GroupRepository {
         return inviteCodeLiveData;
     }
 
-    // Metodo per unirsi a un gruppo tramite codice di invito
     public LiveData<Boolean> joinGroupByInviteCode(String inviteCode) {
         MutableLiveData<Boolean> resultLiveData = new MutableLiveData<>();
         String currentUserId = getCurrentUserId();
@@ -114,7 +113,6 @@ public class GroupRepository {
         return resultLiveData;
     }
 
-    // Metodo per ottenere i gruppi a cui l'utente appartiene
     public LiveData<List<Group>> getUserGroups() {
         MutableLiveData<List<Group>> groupsLiveData = new MutableLiveData<>();
         String currentUserId = getCurrentUserId();
@@ -145,7 +143,6 @@ public class GroupRepository {
         return groupsLiveData;
     }
 
-    // Metodo per ottenere le liste della spesa di un gruppo specifico
     public LiveData<List<ShoppingList>> getShoppingListsForGroup(String groupId) {
         MutableLiveData<List<ShoppingList>> listsLiveData = new MutableLiveData<>();
 
@@ -173,19 +170,15 @@ public class GroupRepository {
         return listsLiveData;
     }
 
-    // Metodo per aggiungere una lista della spesa a un gruppo
     public Task<DocumentReference> addShoppingListToGroup(String groupId, ShoppingList shoppingList) {
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        CollectionReference listsRef = firestore.collection(COLLECTION_GROUPS)
+                .document(groupId)
+                .collection(SUBCOLLECTION_LISTS);
 
-        // Riferimento alla collection delle liste nel gruppo
-        CollectionReference listsRef = db.collection("groups").document(groupId).collection("lists");
-
-        // Converti shoppingList in Map<String, Object> (se usi Gson o manuale)
         Map<String, Object> data = new HashMap<>();
         data.put("name", shoppingList.getName());
         data.put("ownerUserId", shoppingList.getUserId());
 
-        // Converto items in lista di Map
         List<Map<String, Object>> itemsMap = new ArrayList<>();
         for (FirestoreItem item : shoppingList.getItems()) {
             Map<String, Object> itemMap = new HashMap<>();
@@ -198,11 +191,9 @@ public class GroupRepository {
         }
         data.put("items", itemsMap);
 
-        // Aggiungi documento con ID generato automaticamente
         return listsRef.add(data);
     }
 
-    // Metodo per ottenere un gruppo specifico per ID
     public LiveData<Group> getGroupById(String groupId) {
         MutableLiveData<Group> groupLiveData = new MutableLiveData<>();
 
@@ -226,6 +217,32 @@ public class GroupRepository {
                 });
 
         return groupLiveData;
+    }
+
+    public Task<Void> updateGroupName(String groupId, String newName) {
+        if (groupId == null || newName == null || newName.isEmpty()) {
+            return Tasks.forException(new IllegalArgumentException("Invalid groupId or newName"));
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("groupName", newName);
+        return firebaseService.getFirestore()
+                .collection("groups")
+                .document(groupId)
+                .update(updates);
+    }
+
+    public Task<Void> deleteGroup(String groupId) {
+        WriteBatch batch = firebaseService.getFirestore().batch();
+
+        DocumentReference groupDocRef = firebaseService.getFirestore()
+                .collection("groups")
+                .document(groupId);
+
+        batch.delete(groupDocRef);
+
+        // Se vuoi eliminare sottodocumenti, aggiungili al batch (come sopra)
+
+        return batch.commit();
     }
 
 }

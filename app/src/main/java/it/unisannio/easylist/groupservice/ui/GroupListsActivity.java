@@ -36,6 +36,7 @@ public class GroupListsActivity extends AppCompatActivity {
     private String groupId;
     private String groupName;
     private FirebaseService firebaseService;
+    private TextView textViewGroupName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,7 +51,9 @@ public class GroupListsActivity extends AppCompatActivity {
         groupId = getIntent().getStringExtra("GROUP_ID");
         groupName = getIntent().getStringExtra("GROUP_NAME");
 
-        TextView textViewGroupName = findViewById(R.id.textViewGroupName);
+        // CORREZIONE: usa la variabile di istanza, non dichiararla di nuovo
+        textViewGroupName = findViewById(R.id.textViewGroupName);
+
         recyclerViewLists = findViewById(R.id.recyclerViewLists);
         recyclerViewLists.setLayoutManager(new LinearLayoutManager(this));
 
@@ -74,6 +77,12 @@ public class GroupListsActivity extends AppCompatActivity {
                 loadGroupLists();
             }
         });
+
+        Button buttonEditGroup = findViewById(R.id.buttonEditGroup);
+        Button buttonDeleteGroup = findViewById(R.id.buttonDeleteGroup);
+
+        buttonEditGroup.setOnClickListener(v -> showEditGroupDialog());
+        buttonDeleteGroup.setOnClickListener(v -> confirmDeleteGroup());
     }
 
     // Mostra il codice di invito del gruppo in un dialog
@@ -261,6 +270,62 @@ public class GroupListsActivity extends AppCompatActivity {
                     if (positiveAction != null) positiveAction.run();
                 })
                 .setNegativeButton(positiveAction != null ? "Annulla" : null, null)
+                .show();
+    }
+
+    // Mostra un dialog per modificare il nome del gruppo
+    private void showEditGroupDialog() {
+        if (groupId == null) return;
+
+        groupViewModel.getGroupById(groupId).observe(this, group -> {
+            if (group == null) {
+                Toast.makeText(this, "Gruppo non trovato", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            final EditText input = new EditText(this);
+            input.setText(group.getGroupName());
+            input.setPadding(50, 40, 50, 40);
+
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Modifica Nome Gruppo")
+                    .setView(input)
+                    .setPositiveButton("Salva", (dialog, which) -> {
+                        String newName = input.getText().toString().trim();
+                        if (!newName.isEmpty() && !newName.equals(group.getGroupName())) {
+                            groupViewModel.updateGroupName(groupId, newName)
+                                    .addOnSuccessListener(unused -> {
+                                        Toast.makeText(this, "Nome aggiornato!", Toast.LENGTH_SHORT).show();
+                                        textViewGroupName.setText(newName);
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Log.e(TAG, "Errore aggiornamento nome gruppo", e);
+                                        Toast.makeText(this, "Errore durante il salvataggio", Toast.LENGTH_SHORT).show();
+                                    });
+                        }
+                    })
+                    .setNegativeButton("Annulla", null)
+                    .show();
+        });
+    }
+
+    // Conferma l'eliminazione del gruppo con un dialog
+    private void confirmDeleteGroup() {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Conferma Eliminazione")
+                .setMessage("Sei sicuro di voler eliminare questo gruppo? L'operazione è irreversibile.")
+                .setPositiveButton("Elimina", (dialog, which) -> {
+                    groupViewModel.deleteGroup(groupId)
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this, "Gruppo eliminato!", Toast.LENGTH_SHORT).show();
+                                finish(); // Torna indietro
+                            })
+                            .addOnFailureListener(e -> {
+                                Log.e(TAG, "Errore eliminazione gruppo", e);
+                                Toast.makeText(this, "Errore durante l'eliminazione", Toast.LENGTH_SHORT).show();
+                            });
+                })
+                .setNegativeButton("Annulla", null)
                 .show();
     }
 

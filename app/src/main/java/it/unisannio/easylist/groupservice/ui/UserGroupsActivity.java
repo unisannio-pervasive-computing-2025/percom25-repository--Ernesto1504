@@ -15,6 +15,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.ArrayList;
+
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.flyerservice.ui.FlyerCategoriesActivity;
 import it.unisannio.easylist.flyerservice.ui.FlyerProductsActivity;
@@ -41,20 +43,23 @@ public class UserGroupsActivity extends AppCompatActivity {
 
         groupViewModel = new ViewModelProvider(this).get(GroupViewModel.class);
 
-        // Osserva le modifiche alla lista dei gruppi dell'utente
+        groupAdapter = new GroupAdapter(new ArrayList<>(), group -> {
+            Intent intent = new Intent(UserGroupsActivity.this, GroupListsActivity.class);
+            intent.putExtra("GROUP_ID", group.getGroupId());
+            intent.putExtra("GROUP_NAME", group.getGroupName());
+            intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+            intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+            startActivity(intent);
+        });
+        recyclerViewGroups.setAdapter(groupAdapter);
+
+        // Osserva la LiveData UNA SOLA VOLTA, aggiorna i dati dell'adapter
         groupViewModel.getUserGroups().observe(this, groups -> {
             if (groups != null && !groups.isEmpty()) {
-                groupAdapter = new GroupAdapter(groups, group -> {
-                    Intent intent = new Intent(UserGroupsActivity.this, GroupListsActivity.class);
-                    intent.putExtra("GROUP_ID", group.getGroupId());
-                    intent.putExtra("GROUP_NAME", group.getGroupName());
-                    intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
-                    intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
-                    startActivity(intent);
-                });
-                recyclerViewGroups.setAdapter(groupAdapter);
+                groupAdapter.updateGroups(groups);
             } else {
                 Toast.makeText(this, "Non appartieni a nessun gruppo", Toast.LENGTH_SHORT).show();
+                groupAdapter.updateGroups(new ArrayList<>());
             }
         });
 
@@ -113,6 +118,19 @@ public class UserGroupsActivity extends AppCompatActivity {
                         });
                     }
                 });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        groupViewModel.getUserGroups().observe(this, groups -> {
+            if (groups != null && !groups.isEmpty()) {
+                groupAdapter.updateGroups(groups);
+            } else {
+                Toast.makeText(this, "Non appartieni a nessun gruppo", Toast.LENGTH_SHORT).show();
+                groupAdapter.updateGroups(new ArrayList<>());
+            }
+        });
     }
 
     // Gestisce il click sul tasto dei 3 puntini per il menu delle opzioni

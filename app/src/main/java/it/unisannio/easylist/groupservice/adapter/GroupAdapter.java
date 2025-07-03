@@ -62,4 +62,10 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
             groupName = itemView.findViewById(R.id.textViewGroupName);
         }
     }
+
+    public void updateGroups(List<Group> newGroups) {
+        this.groups.clear();
+        this.groups.addAll(newGroups);
+        notifyDataSetChanged();
+    }
 }
