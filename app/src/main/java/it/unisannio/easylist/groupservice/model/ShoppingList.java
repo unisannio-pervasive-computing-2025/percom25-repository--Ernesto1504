@@ -11,15 +11,13 @@ import java.util.Map;
 import it.unisannio.easylist.listservice.model.FirestoreItem;
 
 public class ShoppingList {
+    // Modello per rappresentare una lista della spesa
     private String id;
     private String name;
     private String userId;
     private List<FirestoreItem> items;
 
-    public ShoppingList() {
-        items = new ArrayList<>();
-    }
-
+    // Costruttore necessario per Firebase
     public ShoppingList(String id, String name, String userId, List<FirestoreItem> items) {
         this.id = id;
         this.name = name;
@@ -46,10 +44,6 @@ public class ShoppingList {
 
     public String getUserId() {
         return userId;
-    }
-
-    public void setUserId(String userId) {
-        this.userId = userId;
     }
 
     public List<FirestoreItem> getItems() {

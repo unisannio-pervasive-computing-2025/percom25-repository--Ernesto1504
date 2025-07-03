@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.common.FirebaseService;
@@ -27,8 +26,10 @@ import it.unisannio.easylist.listservice.model.FirestoreItem;
 
 public class GroupListsActivity extends AppCompatActivity {
 
+    // Activity per visualizzare le liste della spesa di un gruppo
     private static final String TAG = "GroupListsActivity";
 
+    // Variabili per la RecyclerView, l'adapter e il ViewModel
     private RecyclerView recyclerViewLists;
     private ShoppingListAdapter adapter;
     private GroupViewModel groupViewModel;
@@ -42,6 +43,7 @@ public class GroupListsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_group_lists);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        // Inizializza FirebaseService e ViewModel
         firebaseService = FirebaseService.getInstance();
         groupViewModel = new ViewModelProvider(this).get(GroupViewModel.class);
 
@@ -52,6 +54,7 @@ public class GroupListsActivity extends AppCompatActivity {
         recyclerViewLists = findViewById(R.id.recyclerViewLists);
         recyclerViewLists.setLayoutManager(new LinearLayoutManager(this));
 
+        // Inizializza i bottoni per condividere la lista e mostrare il codice di invito
         Button buttonShareList = findViewById(R.id.buttonSharePersonalList);
         Button buttonShowInviteCode = findViewById(R.id.buttonShowInviteCode);
 
@@ -62,6 +65,7 @@ public class GroupListsActivity extends AppCompatActivity {
         buttonShareList.setOnClickListener(v -> openUserListSelection());
         buttonShowInviteCode.setOnClickListener(v -> showInviteCode());
 
+        // Controlla se l'utente è autenticato
         firebaseService.getAuth().addAuthStateListener(firebaseAuth -> {
             if (firebaseAuth.getCurrentUser() == null) {
                 Toast.makeText(this, "Utente non autenticato!", Toast.LENGTH_SHORT).show();
@@ -72,6 +76,7 @@ public class GroupListsActivity extends AppCompatActivity {
         });
     }
 
+    // Mostra il codice di invito del gruppo in un dialog
     private void showInviteCode() {
         if (groupId == null) {
             Toast.makeText(this, "Nessun gruppo selezionato", Toast.LENGTH_SHORT).show();
@@ -98,6 +103,7 @@ public class GroupListsActivity extends AppCompatActivity {
         });
     }
 
+    // Metodo per aprire la selezione delle liste personali dell'utente
     private void openUserListSelection() {
         String userId = firebaseService.getAuth().getUid();
 
@@ -170,6 +176,7 @@ public class GroupListsActivity extends AppCompatActivity {
                 });
     }
 
+    // Mostra un dialog per selezionare una lista da condividere
     private void showListSelectionDialog(ArrayList<String> listNames, ArrayList<List<FirestoreItem>> listItems) {
         String[] listNamesArray = listNames.toArray(new String[0]);
 
@@ -190,6 +197,7 @@ public class GroupListsActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Metodo per condividere una lista selezionata con il gruppo
     private void shareListToGroup(String listName, List<FirestoreItem> items) {
         String currentUserId = firebaseService.getAuth().getUid();
         if (currentUserId == null) {
@@ -228,9 +236,7 @@ public class GroupListsActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Metodo unico per mostrare dettagli di una lista con azione opzionale.
-     */
+    //Metodo unico per mostrare dettagli di una lista con azione opzionale
     private void showListDialog(String title, List<FirestoreItem> items, String positiveButtonText, Runnable positiveAction) {
         if (items == null || items.isEmpty()) {
             Toast.makeText(this, "La lista è vuota", Toast.LENGTH_SHORT).show();
@@ -258,6 +264,7 @@ public class GroupListsActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Gestione del tasto indietro nella barra delle azioni
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {

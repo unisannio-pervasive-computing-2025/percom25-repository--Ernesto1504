@@ -4,9 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,11 +21,13 @@ import java.util.Map;
 //Classe per gestire gli oggetti Item di firebase
 public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdapter.ItemViewHolder> {
 
+    // Lista di oggetti FirestoreItem
     private List<FirestoreItem> itemList = new ArrayList<>();
     private final OnItemInteractionListener listener; //Interfaccia per gestire le azioni dell'utente
 
     private final Map<String, Integer> itemMaxQuantities = new HashMap<>();
 
+    // Interfaccia per gestire le interazioni con gli oggetti Item
     public interface OnItemInteractionListener {
         void onEdit(FirestoreItem item);
         void onDelete(FirestoreItem item);
@@ -65,11 +65,6 @@ public class FirestoreItemAdapter extends RecyclerView.Adapter<FirestoreItemAdap
             buttonIncrease = view.findViewById(R.id.buttonIncrease);
             buttonDecrease = view.findViewById(R.id.buttonDecrease);
         }
-    }
-
-    public void setItemMaxQuantities(Map<String, Integer> maxQuantities) {
-        this.itemMaxQuantities.clear();
-        this.itemMaxQuantities.putAll(maxQuantities);
     }
 
     // Metodi della classe base Adapter

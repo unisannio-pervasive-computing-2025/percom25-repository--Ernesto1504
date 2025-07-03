@@ -46,10 +46,12 @@ public class ListUseCases {
         listRepository.insertList(list);
     }
 
+    //Metodi per la cancellazione di una lista
     public void deleteList(ListEntity list) {
         listRepository.deleteList(list);
     }
 
+    //Metodi per l'aggiornamento di una lista
     public void updateListName(int listId, String newName) {
         listRepository.updateListName(listId, newName);
     }

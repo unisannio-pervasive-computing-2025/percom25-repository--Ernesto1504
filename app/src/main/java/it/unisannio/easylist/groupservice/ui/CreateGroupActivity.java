@@ -19,6 +19,7 @@ import it.unisannio.easylist.groupservice.viewmodel.GroupViewModel;
 
 public class CreateGroupActivity extends AppCompatActivity {
 
+    // Activity per creare un nuovo gruppo
     private EditText editTextGroupName;
     private Button buttonCreateGroup;
     private GroupViewModel groupViewModel;
@@ -43,6 +44,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    // Metodo per gestire la creazione del gruppo
     private void handleCreateGroup() {
         String groupName = editTextGroupName.getText().toString().trim();
 

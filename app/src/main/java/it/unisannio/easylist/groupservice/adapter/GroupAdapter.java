@@ -15,18 +15,22 @@ import it.unisannio.easylist.groupservice.model.Group;
 
 public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHolder> {
 
+    //Adapter per gestire la lista dei gruppi
     private final List<Group> groups;
     private final OnGroupClickListener listener;
 
+    // Interfaccia per gestire i click sui gruppi
     public interface OnGroupClickListener {
         void onGroupClick(Group group);
     }
 
+    // Costruttore dell'adapter
     public GroupAdapter(List<Group> groups, OnGroupClickListener listener) {
         this.groups = groups;
         this.listener = listener;
     }
 
+    // Crea una nuova istanza di ViewHolder per ogni gruppo
     @NonNull
     @Override
     public GroupViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -35,6 +39,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
         return new GroupViewHolder(view);
     }
 
+    // Associa i dati del gruppo alla ViewHolder
     @Override
     public void onBindViewHolder(@NonNull GroupViewHolder holder, int position) {
         Group group = groups.get(position);
@@ -42,11 +47,13 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
         holder.itemView.setOnClickListener(v -> listener.onGroupClick(group));
     }
 
+    // Restituisce il numero di gruppi nella lista
     @Override
     public int getItemCount() {
         return groups.size();
     }
 
+    // ViewHolder per rappresentare un singolo gruppo
     static class GroupViewHolder extends RecyclerView.ViewHolder {
         TextView groupName;
 

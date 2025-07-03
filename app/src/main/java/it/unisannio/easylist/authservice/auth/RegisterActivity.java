@@ -13,6 +13,7 @@ import it.unisannio.easylist.authservice.viewmodel.AuthViewModel;
 
 public class RegisterActivity extends AppCompatActivity {
 
+    // ViewModel per la gestione dell'autenticazione
     private AuthViewModel authViewModel;
 
     @Override
@@ -21,8 +22,10 @@ public class RegisterActivity extends AppCompatActivity {
         setContentView(R.layout.activity_register);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        // Inizializza il ViewModel
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
+        // Observer per l'utente registrato
         authViewModel.getUser().observe(this, user -> {
             if (user != null) {
                 Toast.makeText(this, "Registrazione riuscita!", Toast.LENGTH_SHORT).show();
@@ -30,6 +33,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
         });
 
+        // Observer per gli errori di registrazione
         authViewModel.getError().observe(this, error -> {
             if (error != null) {
                 Toast.makeText(this, "Errore: " + error, Toast.LENGTH_SHORT).show();
@@ -44,6 +48,7 @@ public class RegisterActivity extends AppCompatActivity {
         });
     }
 
+    // Gestione del tasto indietro nella ActionBar
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();

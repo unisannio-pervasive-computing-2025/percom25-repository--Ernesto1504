@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.firestore.*;
@@ -28,8 +27,6 @@ import it.unisannio.easylist.R;
 import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.flyerservice.ui.FlyerCategoriesActivity;
 import it.unisannio.easylist.flyerservice.ui.FlyerProductsActivity;
-import it.unisannio.easylist.groupservice.model.ShoppingList;
-import it.unisannio.easylist.groupservice.ui.GroupListsActivity;
 import it.unisannio.easylist.groupservice.ui.UserGroupsActivity;
 import it.unisannio.easylist.listservice.adapter.FirestoreItemAdapter;
 import it.unisannio.easylist.listservice.model.*;
@@ -41,17 +38,21 @@ public class UserListActivity extends AppCompatActivity {
     private FirebaseFirestore firestore;
     private FirestoreItemAdapter userAdapter;
 
+    // Inizializza Firebase Storage per caricare i prezzi dal volantino
     private FirebaseStorage storage;
 
+    // Variabili per memorizzare l'ID dell'utente e la lista selezionata
     private String userUid;
     private String selectedListUid = null;
     private Map<String, Double> itemPrices = new HashMap<>(); // Mappa per memorizzare i prezzi degli oggetti
 
+    // Variabili per le view
     private Spinner spinnerLists;
     private EditText editTextListName;
     private EditText editTextQuantity;
     private AutoCompleteTextView autoCompleteProdotti;
 
+    // Lista locale per memorizzare le liste dell'utente
     private List<FirestoreList> localListsUser = new ArrayList<>();
     private ArrayAdapter<FirestoreList> spinnerAdapterUser;
 
@@ -131,12 +132,13 @@ public class UserListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) { }
         });
 
-        //Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
-        //Ricevi volantino selezionato (PDF o PNG)
+        //Ricevi volantino selezionato (PDF)
         String selectedFlyer = getIntent().getStringExtra("selected_flyer");
 
+        // Carica i prezzi dal volantino selezionato
         loadPricesFromFlyer(selectedFlyer);
 
+        // Se è stato passato un nome di lista selezionata, lo seleziona nello spinner
         String selectedListName = getIntent().getStringExtra("selected_list_name");
         loadListsFromFirestore(() -> {
             if (selectedListName != null) {
@@ -151,6 +153,7 @@ public class UserListActivity extends AppCompatActivity {
             }
         });
 
+        // Imposta i listener per i pulsanti
         buttonCreateList.setOnClickListener(v -> {
             String listName = editTextListName.getText().toString().trim();
             if (!listName.isEmpty()) {
@@ -200,12 +203,14 @@ public class UserListActivity extends AppCompatActivity {
             }
         });
 
+        // Imposta il listener per l'AutoCompleteTextView
         autoCompleteProdotti.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 autoCompleteProdotti.showDropDown();
             }
         });
 
+        //Imposta il BottomNavigationView
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         // Imposta la voce selezionata
         bottomNavigationView.setSelectedItemId(R.id.nav_lists);
@@ -238,6 +243,7 @@ public class UserListActivity extends AppCompatActivity {
         });
     }
 
+    // Override onResume per ricaricare le liste quando l'attività viene ripresa
     @Override
     protected void onResume() {
         super.onResume();
@@ -245,6 +251,7 @@ public class UserListActivity extends AppCompatActivity {
         loadListsFromFirestore(null);
     }
 
+    // Override onOptionsItemSelected per gestire il tasto indietro
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();
@@ -292,6 +299,7 @@ public class UserListActivity extends AppCompatActivity {
         builder.show();
     }
 
+    //Metodo per mostrare il dialog di modifica della lista
     private void showEditListDialog(FirestoreList list) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Modifica nome lista");
@@ -308,6 +316,7 @@ public class UserListActivity extends AppCompatActivity {
         builder.show();
     }
 
+    //Metodo per aggiornare il nome della lista in Firestore
     private void updateListNameInFirestore(String listId, String newName) {
         firestore.collection("users").document(userUid)
                 .collection("lists").document(listId)
@@ -315,6 +324,7 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(unused -> loadListsFromFirestore(null));
     }
 
+    //Metodo per eliminare una lista in Firestore
     private void deleteListFromFirestore(String listId) {
         firestore.collection("users").document(userUid)
                 .collection("lists").document(listId)
@@ -355,6 +365,7 @@ public class UserListActivity extends AppCompatActivity {
                 });
     }
 
+    // Metodo per selezionare una lista nello spinner
     private void selectListInSpinner(String listId) {
         for (int i = 0; i < localListsUser.size(); i++) {
             if (localListsUser.get(i).firestoreId.equals(listId)) {
@@ -465,6 +476,7 @@ public class UserListActivity extends AppCompatActivity {
                 .addOnSuccessListener(unused -> loadItemsFromFirestore(selectedListUid));
     }
 
+    // Metodo per ottenere una lista locale per ID
     private FirestoreList getListById(String id) {
         for (FirestoreList list : localListsUser) {
             if (list.firestoreId.equals(id)) {
@@ -474,6 +486,7 @@ public class UserListActivity extends AppCompatActivity {
         return null;
     }
 
+    // Metodo per aggiornare il totale dei prezzi
     private void updateTotalPrice() {
         if (userAdapter == null || userAdapter.getItems() == null) return;
 
@@ -492,6 +505,7 @@ public class UserListActivity extends AppCompatActivity {
         }
     }
 
+    // Metodo per normalizzare le chiavi dei prodotti
     private void loadPricesFromFlyer(String selectedFlyer) {
         if (selectedFlyer == null || selectedFlyer.isEmpty()) {
             Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
@@ -535,6 +549,7 @@ public class UserListActivity extends AppCompatActivity {
                 });
     }
 
+    // Metodo per aggiornare la quantità di un oggetto in Firestore
     private void updateItemQuantity(FirestoreItem item) {
         if (selectedListUid == null) return;
 
@@ -562,6 +577,9 @@ public class UserListActivity extends AppCompatActivity {
                 );
     }
 
+    // Metodo per normalizzare le chiavi dei prodotti
+    // Rimuove simboli strani, converte in minuscolo e sostituisce spazi multipli con uno singolo
+    // Questo aiuta a garantire che le chiavi siano coerenti e facili da confrontare
     private String normalizeKey(String key) {
         return key.toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]", " ")   // Rimuove simboli strani

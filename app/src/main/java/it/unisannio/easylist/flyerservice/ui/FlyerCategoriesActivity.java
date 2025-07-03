@@ -25,6 +25,7 @@ import it.unisannio.easylist.listservice.ui.UserListActivity;
 
 public class FlyerCategoriesActivity extends AppCompatActivity {
 
+    // Questa activity mostra le categorie e i prodotti di un volantino selezionato
     private LinearLayout productsLayout;
     private String selectedFlyer;
 
@@ -41,8 +42,10 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
         // Nome file JSON corrispondente al volantino
         String pricesFile = selectedFlyer.replace(".pdf", ".json");
 
+
         loadProductList(pricesFile);
 
+        //Imposta i bottoni
         Button btnGoToUserList = findViewById(R.id.btnGoToUserList);
         btnGoToUserList.setOnClickListener(v -> {
             String userUid = getIntent().getStringExtra("user_uid");
@@ -55,6 +58,7 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        //Imposta il BottomNavigationView
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         // Imposta la voce selezionata
         bottomNavigationView.setSelectedItemId(R.id.nav_categories);
@@ -62,7 +66,7 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_categories) {
-                // Sei già qui, non fare nulla
+                // Sono già in questa activity, non fare nulla
                 return true;
             } else if (itemId == R.id.nav_products) {
                 Intent intent = new Intent(this, FlyerProductsActivity.class);
@@ -87,12 +91,14 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
         });
     }
 
+    // Gestione del tasto indietro nella barra delle azioni
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();
         return super.onOptionsItemSelected(item);
     }
 
+    // Carica la lista dei prodotti dal file JSON nel Firebase Storage
     private void loadProductList(String pricesFile) {
         FirebaseStorage storage = FirebaseStorage.getInstance();
         StorageReference prezziRef = storage.getReference("prices/" + pricesFile);
@@ -135,6 +141,7 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
                 });
     }
 
+    // Mostra i prodotti nella UI
     private void showProducts(Map<String, Map<String, List<String>>> categoryMap) {
         String userUid = getIntent().getStringExtra("user_uid");
 
@@ -192,7 +199,7 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
         }
     }
 
-    // Metodo da chiamare quando premi il +
+    // Metodo da chiamare quando si preme il +
     private void addProductToUserList(String flyerName, String userUid, String productName, int quantity, double price) {
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
 
@@ -235,6 +242,8 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
                 .add(item);
     }
 
+    // Normalizza la chiave per evitare problemi di ricerca
+    // Rende tutto minuscolo, rimuove simboli strani e spazi multipli
     private String normalizeKey(String key) {
         return key.toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]", " ")   // Rimuove simboli strani

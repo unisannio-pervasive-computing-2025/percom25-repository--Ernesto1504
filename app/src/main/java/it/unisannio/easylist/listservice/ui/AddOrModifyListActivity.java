@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 public class AddOrModifyListActivity extends AppCompatActivity {
 
+    // Costanti per le operazioni da eseguire
     public static final String EXTRA_OP = "it.unisannio.easylist.EXTRA_OP";
     public static final int DEFAULT_OP = 0;
     public static final int CREATE_OP = 1;
@@ -28,6 +29,7 @@ public class AddOrModifyListActivity extends AppCompatActivity {
     public static final int DEFAULT_ID = -1;
     public static final String EXTRA_NAME = "it.unisannio.easylist.EXTRA_NAME";
 
+    // ViewModel per gestire le operazioni sulle liste
     private ListViewModel listViewModel;
 
     @Override
@@ -39,6 +41,7 @@ public class AddOrModifyListActivity extends AppCompatActivity {
         EditText editText = findViewById(R.id.new_list_editText);
         Button saveButton = findViewById(R.id.save_list_button);
 
+        // Inizializza il ViewModel per gestire le liste
         this.listViewModel = new ViewModelProvider(this, new ListViewModelFactory(getApplication())).get(ListViewModel.class);
 
         Intent fromPreviousAct = getIntent();
@@ -48,6 +51,7 @@ public class AddOrModifyListActivity extends AppCompatActivity {
             editText.setText(fromPreviousAct.getStringExtra(EXTRA_NAME));
         }
 
+        // Imposta il titolo dell'activity in base all'operazione da eseguire
         saveButton.setOnClickListener((View view) -> {
             String listName = String.valueOf(editText.getText());
             if (!listName.equals("")){
@@ -64,10 +68,9 @@ public class AddOrModifyListActivity extends AppCompatActivity {
             }
             Toast.makeText(this, "E' necessario inserire il nome di una lista", Toast.LENGTH_LONG).show();
         });
-
-
     }
 
+    // Gestisce il tasto di ritorno nella barra delle azioni
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home)  finish();

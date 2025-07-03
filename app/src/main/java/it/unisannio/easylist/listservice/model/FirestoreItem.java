@@ -1,8 +1,5 @@
 package it.unisannio.easylist.listservice.model;
 
-import java.util.HashMap;
-import java.util.Map;
-
 // Classe per gestire gli oggetti Item di firebase
 public class FirestoreItem {
     public String firestoreId;
@@ -52,16 +49,6 @@ public class FirestoreItem {
     }
     public void setQuantity(int quantity) {
         this.quantity = quantity;
-    }
-
-    public Map<String, Object> fromMap() {
-        Map<String, Object> map = new HashMap<>();
-        map.put("firestoreId", firestoreId);
-        map.put("name", name);
-        map.put("itemKey", itemKey);
-        map.put("price", price);
-        map.put("quantity", quantity);
-        return map;
     }
 
 }

@@ -3,6 +3,7 @@ package it.unisannio.easylist.groupservice.model;
 import java.util.List;
 
 public class Group {
+    // Modello per rappresentare un gruppo
     private String groupId;
     private String adminUserId;
     private String groupName;
@@ -11,6 +12,7 @@ public class Group {
 
     public Group() { } // Necessario per Firebase
 
+    // Costruttore per inizializzare un gruppo
     public Group(String groupId, String adminUserId, String groupName, List<String> memberUserIds, String inviteCode) {
         this.groupId = groupId;
         this.adminUserId = adminUserId;
@@ -28,31 +30,11 @@ public class Group {
         this.groupId = groupId;
     }
 
-    public String getAdminUserId() {
-        return adminUserId;
-    }
-    public void setAdminUserId(String adminUserId) {
-        this.adminUserId = adminUserId;
-    }
-
     public String getGroupName() {
         return groupName;
-    }
-    public void setGroupName(String groupName) {
-        this.groupName = groupName;
-    }
-
-    public List<String> getMemberUserIds() {
-        return memberUserIds;
-    }
-    public void setMemberUserIds(List<String> memberUserIds) {
-        this.memberUserIds = memberUserIds;
     }
 
     public String getInviteCode() {
         return inviteCode;
-    }
-    public void setInviteCode(String inviteCode) {
-        this.inviteCode = inviteCode;
     }
 }

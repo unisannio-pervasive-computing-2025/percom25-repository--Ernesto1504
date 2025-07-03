@@ -17,6 +17,7 @@ import androidx.room.PrimaryKey;
         indices = {@androidx.room.Index("listId")}
 )
 public class Item {
+    // Attributi della classe Item
     @PrimaryKey(autoGenerate = true)
     public int id;
 

@@ -24,6 +24,7 @@ import it.unisannio.easylist.listservice.ui.UserListActivity;
 
 public class UserGroupsActivity extends AppCompatActivity {
 
+    // Activity per visualizzare i gruppi dell'utente e permettere la creazione e l'unione a gruppi
     private RecyclerView recyclerViewGroups;
     private GroupAdapter groupAdapter;
     private GroupViewModel groupViewModel;
@@ -40,6 +41,7 @@ public class UserGroupsActivity extends AppCompatActivity {
 
         groupViewModel = new ViewModelProvider(this).get(GroupViewModel.class);
 
+        // Osserva le modifiche alla lista dei gruppi dell'utente
         groupViewModel.getUserGroups().observe(this, groups -> {
             if (groups != null && !groups.isEmpty()) {
                 groupAdapter = new GroupAdapter(groups, group -> {
@@ -56,6 +58,7 @@ public class UserGroupsActivity extends AppCompatActivity {
             }
         });
 
+        //Imposta il layout del BottomNavigationView
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         // Imposta la voce selezionata
         bottomNavigationView.setSelectedItemId(R.id.nav_groups);
@@ -87,6 +90,7 @@ public class UserGroupsActivity extends AppCompatActivity {
             return false;
         });
 
+        // Imposta il listener per l'attività di unione a un gruppo
         joinGroupLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -111,12 +115,14 @@ public class UserGroupsActivity extends AppCompatActivity {
                 });
     }
 
+    // Gestisce il click sul tasto dei 3 puntini per il menu delle opzioni
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_user_groups, menu);
         return true;
     }
 
+    // Gestisce il click sugli elementi del menu delle opzioni
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();

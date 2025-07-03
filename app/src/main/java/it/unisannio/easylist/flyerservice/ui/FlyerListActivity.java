@@ -17,6 +17,7 @@ import it.unisannio.easylist.flyerservice.viewmodel.FlyerListViewModel;
 
 public class FlyerListActivity extends AppCompatActivity {
 
+    // Variabili per la visualizzazione della lista dei volantini
     private ListView listViewFlyers;
     private List<String> flyerNames = new ArrayList<>();
     private ArrayAdapter<String> adapter;
@@ -29,9 +30,12 @@ public class FlyerListActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         listViewFlyers = findViewById(R.id.listViewFlyers);
+
+        // Inizializzazione dell'adapter per la ListView
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, flyerNames);
         listViewFlyers.setAdapter(adapter);
 
+        // Inizializzazione del ViewModel per ottenere i nomi dei volantini
         viewModel = new ViewModelProvider(this).get(FlyerListViewModel.class);
         viewModel.getFlyerNames().observe(this, names -> {
             if (names != null) {
@@ -43,6 +47,7 @@ public class FlyerListActivity extends AppCompatActivity {
             }
         });
 
+        // Impostazione del listener per la selezione di un volantino
         listViewFlyers.setOnItemClickListener((parent, view, position, id) -> {
             String selectedFlyer = flyerNames.get(position);
             Intent intent = new Intent(FlyerListActivity.this, FlyerProductsActivity.class);
@@ -52,6 +57,7 @@ public class FlyerListActivity extends AppCompatActivity {
         });
     }
 
+    // Gestione del pulsante di ritorno nella ActionBar
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();

@@ -26,6 +26,7 @@ import java.util.LinkedList;
 
 public class ShowItemsActivity extends AppCompatActivity {
 
+    //Inizializza l'activity per mostrare gli item di una lista
     ListViewModel listViewModel;
     ItemAdapter itemAdapter;
     int currentListId;
@@ -35,7 +36,7 @@ public class ShowItemsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.show_items_layout);
 
-        //recupera l'id della lista associata agli item nella schermata
+        //Recupera l'id della lista associata agli item nella schermata
         currentListId = getIntent().getIntExtra(AddOrModifyListActivity.EXTRA_ID, AddOrModifyListActivity.DEFAULT_ID);
 
         //Nel caso in cui l'Activity venga invocata senza passare un id di lista valido
@@ -54,6 +55,7 @@ public class ShowItemsActivity extends AppCompatActivity {
 
         listNameText.setText(getIntent().getStringExtra(AddOrModifyListActivity.EXTRA_NAME));
 
+        //Inizializza l'adapter per la lista degli item
         itemAdapter = new ItemAdapter(new LinkedList<>(), new ItemAdapter.OnItemInteractionListener() {
             @Override
             public void onEdit(Item item) {
@@ -83,8 +85,10 @@ public class ShowItemsActivity extends AppCompatActivity {
 
         itemRecyclerView.setAdapter(itemAdapter);
 
+        //Osserva le modifiche alla lista degli item e aggiorna l'adapter
         listViewModel.getItemsForList(currentListId).observe(this, items -> itemAdapter.setItems(items));
 
+        //Gestisce il pulsante per aggiungere un nuovo item
         addItemButton.setOnClickListener((View view) -> {
             String itemName = itemToAdd.getText().toString();
             if(!itemName.strip().equals("")){
@@ -97,6 +101,7 @@ public class ShowItemsActivity extends AppCompatActivity {
 
     }
 
+    //Gestisce il pulsante di ritorno nella barra delle azioni
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home)  finish();
@@ -141,6 +146,7 @@ public class ShowItemsActivity extends AppCompatActivity {
         builder.show();
     }
 
+    //Metodo per mostrare un dialog di errore nel caso in cui l'activity venga invocata senza passare un id di lista valido
     private void showErrorDialogGuest() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Errore");

@@ -39,6 +39,7 @@ public class ListViewModel extends AndroidViewModel {
         return items;
     }
 
+    // Metodo per caricare gli oggetti Item per una lista specifica
     public void loadItemsForList(int listId) {
         if (currentSource != null) {
             items.removeSource(currentSource);
@@ -47,6 +48,7 @@ public class ListViewModel extends AndroidViewModel {
         items.addSource(currentSource, items::setValue);
     }
 
+    // Metodo per caricare tutti gli oggetti List
     public LiveData<List<ListEntity>> getAllLists() {
         return useCases.getAllLists();
     }
@@ -59,6 +61,7 @@ public class ListViewModel extends AndroidViewModel {
         useCases.addList(list);
     }
 
+    // Metodi per gestire gli oggetti Item e List
     public void delete(Item item) {
         useCases.deleteItem(item);
     }

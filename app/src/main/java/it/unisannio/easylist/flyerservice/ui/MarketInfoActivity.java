@@ -1,35 +1,27 @@
 package it.unisannio.easylist.flyerservice.ui;
 
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
-import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.ListResult;
 import com.google.firebase.storage.StorageReference;
 
 import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.R;
 
 public class MarketInfoActivity extends AppCompatActivity {
 
+    // Variabili per la visualizzazione delle informazioni del mercato
     private ImageView mapImageView;
     private TextView tvOpeningHours, tvAddress;
     private ProgressBar progressBar;
@@ -53,12 +45,15 @@ public class MarketInfoActivity extends AppCompatActivity {
             return;
         }
 
+        // Rimuove l'estensione del file se presente
         String baseName = selectedFlyer.contains(".") ? selectedFlyer.substring(0, selectedFlyer.lastIndexOf('.')) : selectedFlyer;
 
+        // Carica le informazioni del mercato
         loadMarketInfo(baseName);
         getSupportActionBar().setTitle("Info Mercato - " + baseName);
     }
 
+    // Metodo per caricare le informazioni del mercato da Firebase Storage
     private void loadMarketInfo(String flyerBaseName) {
         progressBar.setVisibility(View.VISIBLE);
 
@@ -96,6 +91,7 @@ public class MarketInfoActivity extends AppCompatActivity {
                 });
     }
 
+    // Metodo per caricare l'immagine della mappa dal percorso specificato
     private void loadMapImage(String pathInStorage) {
         FirebaseStorage storage = FirebaseService.getInstance().getStorage();
         StorageReference mapRef = storage.getReference(pathInStorage);
@@ -113,6 +109,7 @@ public class MarketInfoActivity extends AppCompatActivity {
         });
     }
 
+    // Gestione del pulsante di ritorno nella ActionBar
     @Override
     public boolean onSupportNavigateUp() {
         finish();

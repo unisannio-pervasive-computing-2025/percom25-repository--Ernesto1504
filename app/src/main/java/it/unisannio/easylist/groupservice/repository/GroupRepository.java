@@ -24,11 +24,12 @@ import it.unisannio.easylist.listservice.model.FirestoreItem;
 
 public class GroupRepository {
 
+    // Repository per gestire le operazioni sui gruppi e le liste della spesa
     private final FirebaseFirestore firestore = FirebaseFirestore.getInstance();
     private static final String COLLECTION_GROUPS = "groups";
-    private static final String COLLECTION_USERS = "users";
     private static final String SUBCOLLECTION_LISTS = "lists";
 
+    // Singleton pattern
     private String getCurrentUserId() {
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
             return FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -37,6 +38,7 @@ public class GroupRepository {
         }
     }
 
+    // Metodo per generare un codice di invito casuale di 6 caratteri
     private String generateInviteCode() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         Random rnd = new Random();
@@ -47,6 +49,7 @@ public class GroupRepository {
         return code.toString();
     }
 
+    // Metodo per creare un nuovo gruppo
     public LiveData<String> createGroup(String groupName) {
         MutableLiveData<String> inviteCodeLiveData = new MutableLiveData<>();
 
@@ -77,6 +80,7 @@ public class GroupRepository {
         return inviteCodeLiveData;
     }
 
+    // Metodo per unirsi a un gruppo tramite codice di invito
     public LiveData<Boolean> joinGroupByInviteCode(String inviteCode) {
         MutableLiveData<Boolean> resultLiveData = new MutableLiveData<>();
         String currentUserId = getCurrentUserId();
@@ -110,6 +114,7 @@ public class GroupRepository {
         return resultLiveData;
     }
 
+    // Metodo per ottenere i gruppi a cui l'utente appartiene
     public LiveData<List<Group>> getUserGroups() {
         MutableLiveData<List<Group>> groupsLiveData = new MutableLiveData<>();
         String currentUserId = getCurrentUserId();
@@ -140,6 +145,7 @@ public class GroupRepository {
         return groupsLiveData;
     }
 
+    // Metodo per ottenere le liste della spesa di un gruppo specifico
     public LiveData<List<ShoppingList>> getShoppingListsForGroup(String groupId) {
         MutableLiveData<List<ShoppingList>> listsLiveData = new MutableLiveData<>();
 
@@ -167,6 +173,7 @@ public class GroupRepository {
         return listsLiveData;
     }
 
+    // Metodo per aggiungere una lista della spesa a un gruppo
     public Task<DocumentReference> addShoppingListToGroup(String groupId, ShoppingList shoppingList) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
@@ -195,7 +202,7 @@ public class GroupRepository {
         return listsRef.add(data);
     }
 
-
+    // Metodo per ottenere un gruppo specifico per ID
     public LiveData<Group> getGroupById(String groupId) {
         MutableLiveData<Group> groupLiveData = new MutableLiveData<>();
 
@@ -219,37 +226,6 @@ public class GroupRepository {
                 });
 
         return groupLiveData;
-    }
-
-    public LiveData<List<ShoppingList>> getUserLists(String userId) {
-        MutableLiveData<List<ShoppingList>> userListsLiveData = new MutableLiveData<>();
-
-        firestore.collection(COLLECTION_USERS)
-                .document(userId)
-                .collection(SUBCOLLECTION_LISTS)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (queryDocumentSnapshots.isEmpty()) {
-                        userListsLiveData.setValue(new ArrayList<>());
-                    } else {
-                        List<ShoppingList> lists = new ArrayList<>();
-                        for (var document : queryDocumentSnapshots.getDocuments()) {
-                            try {
-                                ShoppingList list = ShoppingList.fromDocument(document);
-                                lists.add(list);
-                            } catch (Exception e) {
-                                Log.e("GroupRepository", "Errore parsing lista utente: " + document.getId(), e);
-                            }
-                        }
-                        userListsLiveData.setValue(lists);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Log.e("GroupRepository", "Errore caricamento liste utente", e);
-                    userListsLiveData.setValue(null);
-                });
-
-        return userListsLiveData;
     }
 
 }

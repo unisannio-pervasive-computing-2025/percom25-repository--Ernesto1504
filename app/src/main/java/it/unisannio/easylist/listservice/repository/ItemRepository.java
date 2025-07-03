@@ -28,11 +28,6 @@ public class ItemRepository {
         AppDatabase.databaseWriteExecutor.execute(() -> itemDao.insert(item));
     }
 
-    //Metodi per gestire gli oggetti List
-    public void insertList(ListEntity list) {
-        AppDatabase.databaseWriteExecutor.execute(() -> listDao.insert(list));
-    }
-
     //Metodi per ottenere gli oggetti Item
     public LiveData<List<Item>> getItemsForList(int listId) {
         return itemDao.getItemsForList(listId);
@@ -53,6 +48,7 @@ public class ItemRepository {
         AppDatabase.databaseWriteExecutor.execute(() -> itemDao.updateItemName(item.id, newName));
     }
 
+    //Metodi per aggiornare gli oggetti List
     public void updateQuantita(int itemId, int quantita) {
         AppDatabase.databaseWriteExecutor.execute(() -> itemDao.updateQuantita(itemId, quantita));
     }

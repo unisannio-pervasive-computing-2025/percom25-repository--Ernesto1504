@@ -15,6 +15,7 @@ import it.unisannio.easylist.groupservice.viewmodel.GroupViewModel;
 
 public class JoinGroupActivity extends AppCompatActivity {
 
+    // Activity per unirsi a un gruppo tramite codice di invito
     private EditText editTextInviteCode;
     private Button buttonJoinGroup;
     private GroupViewModel groupViewModel;
@@ -30,6 +31,7 @@ public class JoinGroupActivity extends AppCompatActivity {
 
         groupViewModel = new ViewModelProvider(this).get(GroupViewModel.class);
 
+        //Imposta i button per unirsi al gruppo
         buttonJoinGroup.setOnClickListener(v -> {
             String inviteCode = editTextInviteCode.getText().toString().trim();
 
@@ -50,6 +52,7 @@ public class JoinGroupActivity extends AppCompatActivity {
         });
     }
 
+    // Gestisce il click sul tasto indietro
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();

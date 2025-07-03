@@ -24,6 +24,7 @@ import it.unisannio.easylist.listservice.ui.UserListActivity;
 
 public class FlyerProductsActivity extends AppCompatActivity {
 
+    // Variabili per la visualizzazione del volantin
     private WebView webViewFlyer;
 
     @Override
@@ -33,8 +34,10 @@ public class FlyerProductsActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         String selectedFlyer = getIntent().getStringExtra("selected_flyer");
+        // Inizializza la WebView per visualizzare il volantino
         webViewFlyer = findViewById(R.id.webViewFlyer);
 
+        // Controlla se il volantino selezionato è valido
         if (selectedFlyer != null && !selectedFlyer.isEmpty()) {
             if (selectedFlyer.endsWith(".pdf")) {
                 mostraVolantinoPDF(selectedFlyer);
@@ -45,6 +48,7 @@ public class FlyerProductsActivity extends AppCompatActivity {
             Toast.makeText(this, "Nessun volantino selezionato", Toast.LENGTH_SHORT).show();
         }
 
+        //Imposta i bottoni per la navigazione
         Button btnGoToFlyerList = findViewById(R.id.btnGoToFlyerList);
         btnGoToFlyerList.setOnClickListener(v -> {
             String userUid = getIntent().getStringExtra("user_uid");
@@ -62,6 +66,7 @@ public class FlyerProductsActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        //Imposta la BottomNavigationView
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         // Imposta la voce selezionata
         bottomNavigationView.setSelectedItemId(R.id.nav_products);
@@ -94,12 +99,14 @@ public class FlyerProductsActivity extends AppCompatActivity {
         });
     }
 
+    // Gestione del pulsante di ritorno nella ActionBar
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();
         return super.onOptionsItemSelected(item);
     }
 
+    // Metodo per mostrare il volantino in formato PDF
     private void mostraVolantinoPDF(String fileName) {
         FirebaseStorage storage = FirebaseStorage.getInstance();
 
@@ -134,5 +141,4 @@ public class FlyerProductsActivity extends AppCompatActivity {
             Toast.makeText(this, "Errore creazione file: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
-
 }

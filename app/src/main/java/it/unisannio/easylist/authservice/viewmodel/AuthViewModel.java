@@ -10,10 +10,14 @@ import it.unisannio.easylist.authservice.repository.AuthRepository;
 
 public class AuthViewModel extends ViewModel {
 
-    private AuthRepository authRepository;
-    private MutableLiveData<FirebaseUser> userLiveData = new MutableLiveData<>();
-    private MutableLiveData<String> errorLiveData = new MutableLiveData<>();
+    // Repository per la gestione dell'autenticazione
+    private final AuthRepository authRepository;
+    // LiveData per l'utente autenticato e gli errori
+    private final MutableLiveData<FirebaseUser> userLiveData = new MutableLiveData<>();
+    // LiveData per gli errori di autenticazione
+    private final MutableLiveData<String> errorLiveData = new MutableLiveData<>();
 
+    // Costruttore del ViewModel
     public AuthViewModel() {
         authRepository = new AuthRepository();
     }
@@ -26,6 +30,7 @@ public class AuthViewModel extends ViewModel {
         return errorLiveData;
     }
 
+    // Metodi per il login
     public void login(String email, String password) {
         authRepository.login(email, password, new AuthRepository.AuthCallback() {
             @Override
@@ -40,6 +45,7 @@ public class AuthViewModel extends ViewModel {
         });
     }
 
+    // Metodo per la registrazione di un nuovo utente
     public void register(String email, String password) {
         authRepository.register(email, password, new AuthRepository.AuthCallback() {
             @Override

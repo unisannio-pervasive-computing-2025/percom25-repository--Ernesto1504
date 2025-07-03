@@ -11,18 +11,22 @@ import it.unisannio.easylist.R;
 import it.unisannio.easylist.groupservice.model.ShoppingList;
 
 public class ShoppingListAdapter extends RecyclerView.Adapter<ShoppingListAdapter.ShoppingListViewHolder> {
+    //Adapter per gestire la lista delle liste della spesa nel gruppo
     private final List<ShoppingList> shoppingLists;
     private final OnItemClickListener listener;
 
+    // Interfaccia per gestire i click sugli elementi della lista
     public interface OnItemClickListener {
         void onItemClick(ShoppingList list);
     }
 
+    // Costruttore dell'adapter
     public ShoppingListAdapter(List<ShoppingList> shoppingLists, OnItemClickListener listener) {
         this.shoppingLists = shoppingLists;
         this.listener = listener;
     }
 
+    // Crea una nuova istanza di ViewHolder per ogni lista della spesa
     @NonNull
     @Override
     public ShoppingListViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -30,17 +34,20 @@ public class ShoppingListAdapter extends RecyclerView.Adapter<ShoppingListAdapte
         return new ShoppingListViewHolder(view);
     }
 
+    // Associa i dati della lista della spesa alla ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ShoppingListViewHolder holder, int position) {
         ShoppingList list = shoppingLists.get(position);
         holder.bind(list, listener);
     }
 
+    // Restituisce il numero di liste della spesa nella lista
     @Override
     public int getItemCount() {
         return shoppingLists.size();
     }
 
+    // ViewHolder per rappresentare una singola lista della spesa
     static class ShoppingListViewHolder extends RecyclerView.ViewHolder {
         private final TextView textViewName;
 
