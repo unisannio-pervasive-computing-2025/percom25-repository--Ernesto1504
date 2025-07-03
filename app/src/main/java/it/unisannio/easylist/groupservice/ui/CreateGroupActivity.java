@@ -2,10 +2,12 @@ package it.unisannio.easylist.groupservice.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -25,15 +27,20 @@ public class CreateGroupActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_group);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        // Inizializzazione view
         editTextGroupName = findViewById(R.id.editTextGroupName);
         buttonCreateGroup = findViewById(R.id.buttonCreateGroup);
 
-        // Inizializzazione ViewModel
         groupViewModel = new ViewModelProvider(this).get(GroupViewModel.class);
 
         buttonCreateGroup.setOnClickListener(v -> handleCreateGroup());
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) finish();
+        return super.onOptionsItemSelected(item);
     }
 
     private void handleCreateGroup() {
@@ -54,16 +61,13 @@ public class CreateGroupActivity extends AppCompatActivity {
 
         groupViewModel.createGroup(groupName).observe(this, inviteCode -> {
             if (inviteCode != null) {
-                Toast.makeText(this, "Gruppo creato!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Gruppo creato con successo!", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(CreateGroupActivity.this, UserGroupsActivity.class);
-                intent.putExtra("NEW_GROUP_INVITE_CODE", inviteCode);
                 startActivity(intent);
-                finish();
             } else {
                 buttonCreateGroup.setEnabled(true);
                 Toast.makeText(this, "Errore nella creazione del gruppo", Toast.LENGTH_SHORT).show();
             }
         });
-
     }
 }

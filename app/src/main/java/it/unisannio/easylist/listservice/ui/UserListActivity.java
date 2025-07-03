@@ -132,7 +132,7 @@ public class UserListActivity extends AppCompatActivity {
         });
 
         //Button buttonShowFlyer = findViewById(R.id.buttonShowFlyer);
-        // Ricevi volantino selezionato (PDF o PNG)
+        //Ricevi volantino selezionato (PDF o PNG)
         String selectedFlyer = getIntent().getStringExtra("selected_flyer");
 
         loadPricesFromFlyer(selectedFlyer);
@@ -249,94 +249,6 @@ public class UserListActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) finish();
         return super.onOptionsItemSelected(item);
-    }
-
-    private void showSelectGroupDialog(FirestoreList listToShare) {
-        FirebaseFirestore.getInstance().collection("groups")
-                .whereArrayContains("members", userUid)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    List<String> groupNames = new ArrayList<>();
-                    List<DocumentSnapshot> groupDocs = new ArrayList<>();
-
-                    for (DocumentSnapshot doc : querySnapshot) {
-                        groupNames.add(doc.getString("name"));
-                        groupDocs.add(doc);
-                    }
-
-                    if (groupNames.isEmpty()) {
-                        Toast.makeText(this, "Non fai parte di nessun gruppo.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    new AlertDialog.Builder(this)
-                            .setTitle("Seleziona gruppo")
-                            .setItems(groupNames.toArray(new String[0]), (dialog, which) -> {
-                                DocumentSnapshot selectedGroup = groupDocs.get(which);
-                                shareListWithGroup(listToShare, selectedGroup.getId(), selectedGroup.getString("name"));
-                            })
-                            .show();
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Errore nel recupero gruppi.", Toast.LENGTH_SHORT).show()
-                );
-    }
-
-    private void shareListWithGroup(FirestoreList list, String groupId, String groupName) {
-        firestore.collection("users").document(userUid)
-                .collection("lists").document(list.firestoreId)
-                .collection("items")
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    ArrayList<String> items = new ArrayList<>();
-                    for (DocumentSnapshot doc : querySnapshot) {
-                        FirestoreItem item = doc.toObject(FirestoreItem.class);
-                        if (item != null) items.add(item.name);
-                    }
-
-                    ShoppingList sharedList = new ShoppingList(
-                            null,
-                            list.name,
-                            items,
-                            userUid
-                    );
-
-                    FirebaseFirestore.getInstance()
-                            .collection("groups").document(groupId)
-                            .collection("shoppingLists")
-                            .add(sharedList)
-                            .addOnSuccessListener(documentReference -> {
-                                Snackbar.make(findViewById(android.R.id.content),
-                                                "Lista condivisa in '" + groupName + "'",
-                                                Snackbar.LENGTH_LONG)
-                                        .setAction("Vai al gruppo", v -> openGroupListsActivity(groupId, groupName))
-                                        .show();
-                            })
-                            .addOnFailureListener(e ->
-                                    Toast.makeText(this, "Errore durante la condivisione.", Toast.LENGTH_SHORT).show()
-                            );
-                });
-    }
-
-    private void openGroupListsActivity(String groupId, String groupName) {
-        Intent intent = new Intent(this, GroupListsActivity.class);
-        intent.putExtra("GROUP_ID", groupId);
-        intent.putExtra("GROUP_NAME", groupName);
-        startActivity(intent);
-    }
-
-    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        FirestoreList selected = (FirestoreList) parent.getItemAtPosition(position);
-        selectedListUid = selected.firestoreId;
-        loadItemsFromFirestore(selectedListUid);
-
-        // Chiedi se vuole condividerla in un gruppo
-        new AlertDialog.Builder(this)
-                .setTitle("Condividi lista")
-                .setMessage("Vuoi condividere \"" + selected.name + "\" in un gruppo?")
-                .setPositiveButton("Condividi", (dialog, which) -> showSelectGroupDialog(selected))
-                .setNegativeButton("Annulla", null)
-                .show();
     }
 
     //Metodo per mostrare il dialog di modifica dell'oggetto
@@ -656,5 +568,4 @@ public class UserListActivity extends AppCompatActivity {
                 .replaceAll("\\s+", " ")       // Spazi multipli → singolo spazio
                 .trim();
     }
-
 }

@@ -4,62 +4,54 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.List;
-
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.groupservice.model.ShoppingList;
 
-public class ShoppingListAdapter extends RecyclerView.Adapter<ShoppingListAdapter.ListViewHolder> {
+public class ShoppingListAdapter extends RecyclerView.Adapter<ShoppingListAdapter.ShoppingListViewHolder> {
+    private final List<ShoppingList> shoppingLists;
+    private final OnItemClickListener listener;
 
-    private final List<ShoppingList> lists;
-    private final OnListClickListener listener;
-
-    public interface OnListClickListener {
-        void onListClick(ShoppingList list);
+    public interface OnItemClickListener {
+        void onItemClick(ShoppingList list);
     }
 
-    public ShoppingListAdapter(List<ShoppingList> lists, OnListClickListener listener) {
-        this.lists = lists;
+    public ShoppingListAdapter(List<ShoppingList> shoppingLists, OnItemClickListener listener) {
+        this.shoppingLists = shoppingLists;
         this.listener = listener;
     }
 
     @NonNull
     @Override
-    public ListViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_shopping_list, parent, false);
-        return new ListViewHolder(view);
+    public ShoppingListViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_shopping_list, parent, false);
+        return new ShoppingListViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ListViewHolder holder, int position) {
-        ShoppingList list = lists.get(position);
-        holder.listName.setText(list.getName());
-        holder.itemView.setOnClickListener(v -> listener.onListClick(list));
+    public void onBindViewHolder(@NonNull ShoppingListViewHolder holder, int position) {
+        ShoppingList list = shoppingLists.get(position);
+        holder.bind(list, listener);
     }
 
     @Override
     public int getItemCount() {
-        return lists.size();
+        return shoppingLists.size();
     }
 
-    static class ListViewHolder extends RecyclerView.ViewHolder {
-        TextView listName;
+    static class ShoppingListViewHolder extends RecyclerView.ViewHolder {
+        private final TextView textViewName;
 
-        ListViewHolder(@NonNull View itemView) {
+        public ShoppingListViewHolder(@NonNull View itemView) {
             super(itemView);
-            listName = itemView.findViewById(R.id.textViewListName);
+            textViewName = itemView.findViewById(R.id.textViewListName);
+        }
+
+        public void bind(ShoppingList list, OnItemClickListener listener) {
+            textViewName.setText(list.getName());
+            itemView.setOnClickListener(v -> listener.onItemClick(list));
         }
     }
-
-    public void updateLists(List<ShoppingList> newLists) {
-        lists.clear();
-        lists.addAll(newLists);
-        notifyDataSetChanged();
-    }
-
 }

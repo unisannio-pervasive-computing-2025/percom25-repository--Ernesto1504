@@ -54,6 +54,14 @@ public class FlyerProductsActivity extends AppCompatActivity {
             finish();
         });
 
+        Button btnShowMarketInfo = findViewById(R.id.btnShowMarketInfo);
+        btnShowMarketInfo.setOnClickListener(v -> {
+            Intent intent = new Intent(FlyerProductsActivity.this, MarketInfoActivity.class);
+            intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+            intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+            startActivity(intent);
+        });
+
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         // Imposta la voce selezionata
         bottomNavigationView.setSelectedItemId(R.id.nav_products);

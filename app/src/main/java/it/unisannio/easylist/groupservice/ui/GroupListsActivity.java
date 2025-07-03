@@ -1,50 +1,50 @@
 package it.unisannio.easylist.groupservice.ui;
 
-import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.firebase.auth.FirebaseAuth;
-
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 import it.unisannio.easylist.R;
+import it.unisannio.easylist.common.FirebaseService;
 import it.unisannio.easylist.groupservice.adapter.ShoppingListAdapter;
 import it.unisannio.easylist.groupservice.model.ShoppingList;
 import it.unisannio.easylist.groupservice.viewmodel.GroupViewModel;
-import it.unisannio.easylist.listservice.ui.UserListActivity;
+import it.unisannio.easylist.listservice.model.FirestoreItem;
 
 public class GroupListsActivity extends AppCompatActivity {
+
+    private static final String TAG = "GroupListsActivity";
 
     private RecyclerView recyclerViewLists;
     private ShoppingListAdapter adapter;
     private GroupViewModel groupViewModel;
     private String groupId;
     private String groupName;
-
-    private ActivityResultLauncher<Intent> listSelectionLauncher;
-
-    private EditText editTextInviteCode;
-    private Button buttonJoinGroup;
+    private FirebaseService firebaseService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_group_lists);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        firebaseService = FirebaseService.getInstance();
         groupViewModel = new ViewModelProvider(this).get(GroupViewModel.class);
 
-        // Se stai aprendo questa activity già dopo join, ricevi id e nome gruppo
         groupId = getIntent().getStringExtra("GROUP_ID");
         groupName = getIntent().getStringExtra("GROUP_NAME");
 
@@ -53,81 +53,217 @@ public class GroupListsActivity extends AppCompatActivity {
         recyclerViewLists.setLayoutManager(new LinearLayoutManager(this));
 
         Button buttonShareList = findViewById(R.id.buttonSharePersonalList);
+        Button buttonShowInviteCode = findViewById(R.id.buttonShowInviteCode);
 
-        // Mostra nome gruppo (se presente)
         if (groupName != null) {
             textViewGroupName.setText(groupName);
         }
 
-        listSelectionLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        String listName = result.getData().getStringExtra("LIST_NAME");
-                        ArrayList<String> items = result.getData().getStringArrayListExtra("LIST_ITEMS");
-
-                        ShoppingList sharedList = new ShoppingList(null, listName, items, FirebaseAuth.getInstance().getUid());
-
-                        groupViewModel.addShoppingListToGroup(groupId, sharedList)
-                                .addOnSuccessListener(documentReference -> {
-                                    Toast.makeText(this, "Lista condivisa!", Toast.LENGTH_SHORT).show();
-                                    loadGroupLists(); // ricarica le liste
-                                })
-                                .addOnFailureListener(e -> Toast.makeText(this, "Errore nella condivisione.", Toast.LENGTH_SHORT).show());
-                    }
-                }
-        );
-
         buttonShareList.setOnClickListener(v -> openUserListSelection());
+        buttonShowInviteCode.setOnClickListener(v -> showInviteCode());
 
-        // Se groupId è già presente, carica subito le liste
-        if (groupId != null) {
-            loadGroupLists();
+        firebaseService.getAuth().addAuthStateListener(firebaseAuth -> {
+            if (firebaseAuth.getCurrentUser() == null) {
+                Toast.makeText(this, "Utente non autenticato!", Toast.LENGTH_SHORT).show();
+                finish();
+            } else if (groupId != null) {
+                loadGroupLists();
+            }
+        });
+    }
+
+    private void showInviteCode() {
+        if (groupId == null) {
+            Toast.makeText(this, "Nessun gruppo selezionato", Toast.LENGTH_SHORT).show();
+            return;
         }
 
-        Button buttonShowInviteCode = findViewById(R.id.buttonShowInviteCode);
-        buttonShowInviteCode.setOnClickListener(v -> {
-            if (groupId == null) {
-                Toast.makeText(this, "Nessun gruppo selezionato", Toast.LENGTH_SHORT).show();
-                return;
+        groupViewModel.getGroupById(groupId).observe(this, group -> {
+            if (group != null && group.getInviteCode() != null) {
+                EditText inviteCodeView = new EditText(this);
+                inviteCodeView.setText(group.getInviteCode());
+                inviteCodeView.setTextIsSelectable(true);
+                inviteCodeView.setKeyListener(null);
+                inviteCodeView.setFocusable(false);
+                inviteCodeView.setPadding(50, 40, 50, 40);
+
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("Codice Invito")
+                        .setView(inviteCodeView)
+                        .setPositiveButton("OK", null)
+                        .show();
+            } else {
+                Toast.makeText(this, "Impossibile recuperare il codice invito", Toast.LENGTH_SHORT).show();
             }
-
-            groupViewModel.getGroupById(groupId).observe(this, group -> {
-                if (group != null && group.getInviteCode() != null) {
-                    EditText inviteCodeView = new EditText(this);
-                    inviteCodeView.setText(group.getInviteCode());
-                    inviteCodeView.setTextIsSelectable(true);   // rende il testo selezionabile e copiabile
-                    inviteCodeView.setKeyListener(null);        // disabilita la modifica
-                    inviteCodeView.setFocusable(false);
-                    inviteCodeView.setPadding(50, 40, 50, 40);
-
-                    new androidx.appcompat.app.AlertDialog.Builder(this)
-                            .setTitle("Codice Invito")
-                            .setView(inviteCodeView)
-                            .setPositiveButton("OK", null)
-                            .show();
-                } else {
-                    Toast.makeText(this, "Impossibile recuperare il codice invito", Toast.LENGTH_SHORT).show();
-                }
-            });
         });
-
-
     }
 
     private void openUserListSelection() {
-        Intent intent = new Intent(this, UserListActivity.class);
-        listSelectionLauncher.launch(intent);
+        String userId = firebaseService.getAuth().getUid();
+
+        if (userId == null) {
+            Toast.makeText(this, "Utente non autenticato!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        firebaseService.getFirestore()
+                .collection("users")
+                .document(userId)
+                .collection("lists")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (queryDocumentSnapshots.isEmpty()) {
+                        Toast.makeText(this, "Non hai liste personali da condividere.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    ArrayList<String> listNames = new ArrayList<>();
+                    ArrayList<List<FirestoreItem>> listItems = new ArrayList<>();
+
+                    // Usa un contatore per attendere tutte le sottocollezioni caricate
+                    int totalLists = queryDocumentSnapshots.size();
+                    int[] loadedLists = {0};
+
+                    for (var doc : queryDocumentSnapshots) {
+                        String listName = doc.getString("name");
+                        String listId = doc.getId();
+
+                        listNames.add(listName); // salva il nome a prescindere
+                        listItems.add(new ArrayList<>()); // placeholder per gli item
+
+                        int currentIndex = listNames.size() - 1;
+
+                        // Leggi la sottocollezione "items"
+                        firebaseService.getFirestore()
+                                .collection("users")
+                                .document(userId)
+                                .collection("lists")
+                                .document(listId)
+                                .collection("items")
+                                .get()
+                                .addOnSuccessListener(itemsSnapshot -> {
+                                    List<FirestoreItem> items = new ArrayList<>();
+
+                                    for (var itemDoc : itemsSnapshot) {
+                                        FirestoreItem item = itemDoc.toObject(FirestoreItem.class);
+                                        item.setFirestoreId(itemDoc.getId()); // imposta ID
+                                        items.add(item);
+                                    }
+
+                                    listItems.set(currentIndex, items);
+
+                                    // Quando tutte le liste hanno caricato gli item...
+                                    loadedLists[0]++;
+                                    if (loadedLists[0] == totalLists) {
+                                        showListSelectionDialog(listNames, listItems);
+                                    }
+
+                                })
+                                .addOnFailureListener(e -> {
+                                    Log.e(TAG, "Errore nel caricamento item della lista " + listName, e);
+                                    loadedLists[0]++;
+                                    if (loadedLists[0] == totalLists) {
+                                        showListSelectionDialog(listNames, listItems);
+                                    }
+                                });
+                    }
+                });
+    }
+
+    private void showListSelectionDialog(ArrayList<String> listNames, ArrayList<List<FirestoreItem>> listItems) {
+        String[] listNamesArray = listNames.toArray(new String[0]);
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Seleziona una lista da condividere")
+                .setItems(listNamesArray, (dialog, which) -> {
+                    String selectedName = listNames.get(which);
+                    List<FirestoreItem> selectedList = listItems.get(which);
+
+                    showListDialog(
+                            "Condividere la lista '" + selectedName + "'?",
+                            selectedList,
+                            "Condividi",
+                            () -> shareListToGroup(selectedName, selectedList)
+                    );
+                })
+                .setNegativeButton("Annulla", null)
+                .show();
+    }
+
+    private void shareListToGroup(String listName, List<FirestoreItem> items) {
+        String currentUserId = firebaseService.getAuth().getUid();
+        if (currentUserId == null) {
+            Toast.makeText(this, "Utente non autenticato!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (items == null || items.isEmpty()) {
+            Toast.makeText(this, "Non puoi condividere una lista vuota.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ShoppingList sharedList = new ShoppingList(null, listName, currentUserId, items);
+
+        groupViewModel.addShoppingListToGroup(groupId, sharedList)
+                .addOnSuccessListener(documentReference -> {
+                    showListDialog("Lista condivisa: " + sharedList.getName(), sharedList.getItems(), "OK", null);
+                    loadGroupLists();
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Errore nella condivisione della lista", e);
+                    Toast.makeText(this, "Errore nella condivisione.", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void loadGroupLists() {
         groupViewModel.getShoppingListsForGroup(groupId).observe(this, lists -> {
             if (lists != null) {
-                adapter = new ShoppingListAdapter(lists, list -> {
-                    Toast.makeText(this, "Selezionato: " + list.getName(), Toast.LENGTH_SHORT).show();
-                });
+                adapter = new ShoppingListAdapter(lists, list ->
+                        showListDialog("Dettagli lista: " + list.getName(), list.getItems(), "OK", null)
+                );
                 recyclerViewLists.setAdapter(adapter);
+            } else {
+                Toast.makeText(this, "Nessuna lista trovata per il gruppo", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    /**
+     * Metodo unico per mostrare dettagli di una lista con azione opzionale.
+     */
+    private void showListDialog(String title, List<FirestoreItem> items, String positiveButtonText, Runnable positiveAction) {
+        if (items == null || items.isEmpty()) {
+            Toast.makeText(this, "La lista è vuota", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        StringBuilder details = new StringBuilder();
+        double totalPrice = 0;
+
+        for (FirestoreItem item : items) {
+            double linePrice = item.getQuantity() * item.getPrice();
+            totalPrice += linePrice;
+            details.append(String.format("%s - Quantità: %d, Prezzo unitario: €%.2f, Totale: €%.2f\n",
+                    item.getName(), item.getQuantity(), item.getPrice(), linePrice));
+        }
+        details.append(String.format("\nPrezzo totale: €%.2f", totalPrice));
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(details.toString())
+                .setPositiveButton(positiveButtonText, (dialog, which) -> {
+                    if (positiveAction != null) positiveAction.run();
+                })
+                .setNegativeButton(positiveAction != null ? "Annulla" : null, null)
+                .show();
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

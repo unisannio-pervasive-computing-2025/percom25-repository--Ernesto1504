@@ -46,6 +46,8 @@ public class UserGroupsActivity extends AppCompatActivity {
                     Intent intent = new Intent(UserGroupsActivity.this, GroupListsActivity.class);
                     intent.putExtra("GROUP_ID", group.getGroupId());
                     intent.putExtra("GROUP_NAME", group.getGroupName());
+                    intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                    intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                     startActivity(intent);
                 });
                 recyclerViewGroups.setAdapter(groupAdapter);
@@ -96,6 +98,8 @@ public class UserGroupsActivity extends AppCompatActivity {
                                     Intent intent = new Intent(UserGroupsActivity.this, GroupListsActivity.class);
                                     intent.putExtra("GROUP_ID", group.getGroupId());
                                     intent.putExtra("GROUP_NAME", group.getGroupName());
+                                    intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                                    intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                                     startActivity(intent);
                                 });
                                 recyclerViewGroups.setAdapter(groupAdapter);
