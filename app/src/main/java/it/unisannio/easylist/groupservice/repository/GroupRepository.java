@@ -232,17 +232,10 @@ public class GroupRepository {
     }
 
     public Task<Void> deleteGroup(String groupId) {
-        WriteBatch batch = firebaseService.getFirestore().batch();
-
-        DocumentReference groupDocRef = firebaseService.getFirestore()
-                .collection("groups")
-                .document(groupId);
-
-        batch.delete(groupDocRef);
-
-        // Se vuoi eliminare sottodocumenti, aggiungili al batch (come sopra)
-
-        return batch.commit();
+        if (groupId == null || groupId.isEmpty()) {
+            return Tasks.forException(new IllegalArgumentException("groupId non può essere nullo o vuoto"));
+        }
+        return firestore.collection("groups").document(groupId).delete();
     }
 
 }

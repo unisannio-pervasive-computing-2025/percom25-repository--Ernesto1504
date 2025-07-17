@@ -1,7 +1,7 @@
 [versions]
 androidPdfViewer = "3.2.0-beta.1"
 kotlin = "2.0.21"
-agp = "8.11.0"
+agp = "8.11.1"
 
 coreKtx = "1.12.0"
 appcompat = "1.6.1"
@@ -21,6 +21,9 @@ espresso = "3.5.1"
 firebaseFirestore = "25.1.4"
 firebaseStorage = "21.0.2"
 firebaseAppcheckDebug = "18.0.0"
+
+zxing-core = "3.5.2"
+zxing-android = "4.3.0"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -46,6 +49,10 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 # Firebase
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebase-auth" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebase-database" }
+
+#Qr Code
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing-core" }
+zxing-android = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxing-android" }
 
 # Test
 junit = { group = "junit", name = "junit", version.ref = "junit" }

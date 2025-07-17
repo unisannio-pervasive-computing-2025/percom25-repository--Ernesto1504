@@ -51,6 +51,9 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.database)
 
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.android)
+
     // Test
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

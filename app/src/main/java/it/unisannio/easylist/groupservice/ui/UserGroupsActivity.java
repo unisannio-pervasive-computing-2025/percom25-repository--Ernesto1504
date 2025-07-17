@@ -23,6 +23,7 @@ import it.unisannio.easylist.flyerservice.ui.FlyerProductsActivity;
 import it.unisannio.easylist.groupservice.adapter.GroupAdapter;
 import it.unisannio.easylist.groupservice.viewmodel.GroupViewModel;
 import it.unisannio.easylist.listservice.ui.UserListActivity;
+import it.unisannio.easylist.qrservice.QrCodeGeneratorActivity;
 
 public class UserGroupsActivity extends AppCompatActivity {
 
@@ -78,18 +79,29 @@ public class UserGroupsActivity extends AppCompatActivity {
                 intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
                 intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                 startActivity(intent);
+                finish();
                 return true;
             } else if (itemId == R.id.nav_products) {
                 Intent intent = new Intent(this, FlyerProductsActivity.class);
                 intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
                 intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                 startActivity(intent);
+                finish();
                 return true;
             } else if (itemId == R.id.nav_lists) {
                 Intent intent = new Intent(this, UserListActivity.class);
                 intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
                 intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                 startActivity(intent);
+                finish();
+                return true;
+            } else if (itemId == R.id.nav_qr) {
+                // Torna all'activity del QR code
+                Intent intent = new Intent(this, QrCodeGeneratorActivity.class);
+                intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+                finish();
                 return true;
             }
             return false;

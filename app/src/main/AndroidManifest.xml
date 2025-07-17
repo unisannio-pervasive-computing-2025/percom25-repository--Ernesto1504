@@ -45,6 +45,9 @@
             android:name="firebaseAppLogLevel"
             android:value="DEBUG" />
 
+        <!-- Activity per la generazione del QR Code -->
+        <activity android:name=".qrservice.QrCodeGeneratorActivity" />
+
     </application>
 
 </manifest>

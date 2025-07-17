@@ -22,6 +22,7 @@ import java.util.*;
 import it.unisannio.easylist.R;
 import it.unisannio.easylist.groupservice.ui.UserGroupsActivity;
 import it.unisannio.easylist.listservice.ui.UserListActivity;
+import it.unisannio.easylist.qrservice.QrCodeGeneratorActivity;
 
 public class FlyerCategoriesActivity extends AppCompatActivity {
 
@@ -82,6 +83,12 @@ public class FlyerCategoriesActivity extends AppCompatActivity {
                 return true;
             }else if (itemId == R.id.nav_groups) {
                 Intent intent = new Intent(this, UserGroupsActivity.class);
+                intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
+                intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
+                startActivity(intent);
+                return true;
+            } else if (itemId == R.id.nav_qr) {
+                Intent intent = new Intent(this, QrCodeGeneratorActivity.class);
                 intent.putExtra("user_uid", getIntent().getStringExtra("user_uid"));
                 intent.putExtra("selected_flyer", getIntent().getStringExtra("selected_flyer"));
                 startActivity(intent);
