@@ -1,0 +1,14 @@
+services:
+  firebase:
+    build:
+      context: "C:/Users/barba/firebase-emulator"
+    container_name: firebase-emulator
+    ports:
+      - "1234:1234"
+      - "9099:9099"
+      - "9199:9199"
+      - "8182:8182"
+    volumes:
+      - "C:/Users/barba/firebase-emulator/firebase.json:/app/firebase.json"
+      - "C:/Users/barba/firebase-emulator/.firebaserc:/app/.firebaserc"
+    restart: unless-stopped
