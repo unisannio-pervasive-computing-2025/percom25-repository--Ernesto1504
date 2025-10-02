@@ -1,7 +1,7 @@
 [versions]
 androidPdfViewer = "3.2.0-beta.1"
 kotlin = "2.0.21"
-agp = "8.11.1"
+agp = "8.11.2"
 
 coreKtx = "1.12.0"
 appcompat = "1.6.1"

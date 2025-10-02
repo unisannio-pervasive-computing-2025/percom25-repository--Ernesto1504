@@ -17,13 +17,13 @@ public class FirebaseService {
     // Costruttore privato per inizializzare i servizi Firebase
     private FirebaseService() {
         firestore = FirebaseFirestore.getInstance();
-        firestore.useEmulator("172.31.6.11", 8182);
+        firestore.useEmulator("10.0.2.2", 8182);
 
         storage = FirebaseStorage.getInstance();
-        storage.useEmulator("172.31.6.11", 9199);
+        storage.useEmulator("10.0.2.2", 9199);
 
         auth = FirebaseAuth.getInstance();
-        auth.useEmulator("172.31.6.11", 9099);
+        auth.useEmulator("10.0.2.2", 9099);
 
         Log.d("FirebaseService", "FirebaseService initialized with emulators");
     }

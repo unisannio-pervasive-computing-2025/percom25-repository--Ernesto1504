@@ -85,7 +85,7 @@ public class UserListActivity extends AppCompatActivity {
         //Inizializzazione delle view
         spinnerLists = findViewById(R.id.spinnerLists);
         editTextListName = findViewById(R.id.editTextListName);
-        editTextQuantity = findViewById(R.id.editTextQuantity); // Aggiunto per la quantità
+        editTextQuantity = findViewById(R.id.editTextQuantity);
         Button buttonAdd = findViewById(R.id.buttonAdd);
         Button buttonCreateList = findViewById(R.id.buttonCreateList);
         Button buttonRenameList = findViewById(R.id.buttonRenameList);
